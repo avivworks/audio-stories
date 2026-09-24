@@ -16,7 +16,7 @@ Status: interactive stories and parent generation flow owner-confirmed; option c
 
 The initial MVP uses two interactive stories generated through the parent flow. The kickoff specification uses three choice points per story. Available continuations and their audio are prepared before child listening. TTS is the intended narration path; manual recording is the fallback if suitable Hebrew TTS cannot be found.
 
-Not decided: options per point, branch reconnection, total audio segments/endings, or the software choice control. See PRD Q2–Q3 for the concrete questions and proposed branch behavior.
+Not decided: options per point, branch reconnection, total audio segments/endings, or the software controls. See PRD Q2–Q3 and the Lunii research reference for the evidence required before proposing these details.
 
 Source: kickoff conversation and [owner clarification of the parent flow and Hebrew fallback](https://github.com/avivworks/audio-stories/pull/1#discussion_r4092531886).
 
@@ -39,6 +39,16 @@ Only the parent can edit their child's story. To synchronize new or edited stori
 This defines required behavior for the software-first MVP. It does not select physical hardware, Bluetooth, firmware or a synchronization transport. Detailed revision approval, readiness and interrupted-synchronization behavior remain to be specified before implementation.
 
 Source: [owner synchronization requirement](https://github.com/avivworks/audio-stories/pull/1#discussion_r4092574056).
+
+## DEC-005 — Parent-assisted software testing
+
+Status: owner-confirmed in the Foundation conversation on 2026-09-24.
+
+There is no physical child-adapted interface in the current MVP. A parent operates the computer during child listening and interaction testing. Independent child computer use is not an MVP requirement.
+
+The presence of parent assistance is expected in this setup and is not a useful measure of future physical-interface independence. Do not use it to make later physical-interface decisions. The original physical-product goal remains distinct from what this software-only test can validate. No hardware development is added.
+
+Source: owner clarification that a young child will not operate the computer and that parent assistance in this setup is not comparable to using a child-adapted physical box.
 
 ## Decision process
 

@@ -10,7 +10,7 @@ Source: [approved Workplan v5](reference/audio_story_mvp_workplan_v5.docx), espe
 
 ## Audience and initial experience
 
-The MVP targets ages 1–5. The long-term product age range will be revisited after the MVP. The workplan targets independent child playback. During later usability testing, observe whether the parent needs to help the child select a story or a choice; this is an observation to capture, not a new requirement for age-specific modes or a D1 approval blocker.
+The MVP targets ages 1–5. The long-term product age range will be revisited after the MVP. The software MVP is operated with parent assistance on the computer; children are not expected to operate the computer independently. This test setup cannot establish how independently children would use a future physical interface designed for them. Parent assistance is expected, not a measured product deficiency or an input for decisions about future physical-interface independence. See DEC-005.
 
 The initial MVP has two interactive stories created through the parent generation flow. The specification uses three choice points per story, as stated in the kickoff discussion. Audio for the available continuations is prepared before listening. TTS is the intended narration path; manual recording is a fallback only if suitable Hebrew TTS cannot be found. The remaining branch questions concern options per point and whether continuations reconnect, not whether choices belong in the MVP. See DEC-002 and Q2 below.
 
@@ -50,7 +50,11 @@ For the software-first MVP, “device” refers to the device-like child playbac
 | 5 | Listen to the selected continuation. | The choice must lead to its prepared continuation, without generating new content during playback. |
 | 6 | Reach the story ending. | Ending, replay and interrupted-session behavior require explicit specification before implementation. |
 
-The software choice control still needs a concrete interaction proposal before implementation. Child speech input, wake words and voice commands remain excluded by the workplan. Parent assistance during testing is a usability observation, not a requirement for a separate assisted mode.
+In this software test, a parent operates the computer controls for the listening session. The child journey describes the story experience, not a requirement that the child manipulate a computer. The software controls still need a concrete proposal before implementation. Child speech input to the system, wake words and voice commands remain excluded; parent-mediated operation does not add a child-facing speech interface.
+
+## Existing interaction reference
+
+[Lunii research](research/lunii-interaction-reference.md) documents two official product patterns: choices before playback and choices during the story. The latter is the relevant reference for the agreed in-story choices. The sources demonstrate navigation and concrete story choices but do not establish a universal option count or branch-reconnection rule. Use documented patterns and inspect remaining evidence gaps before recommending a specific branch topology.
 
 ## Language and narration
 
@@ -77,8 +81,8 @@ Independent QA will derive executable acceptance scenarios from the approved con
 
 | ID | Precise missing detail | Why it matters |
 | --- | --- | --- |
-| Q2 | How many options appear at each of the three choice points, and do their continuations return to the same next scene or remain separate? Example: choose forest or beach, hear a different scene, then both routes reach the same next choice. | Determines story content and the D2 contract. Proposal for owner review: two options at each point, with a distinct scene for each option followed by reconnection before the next choice; the final alternatives reconnect to a common ending. This is not yet approved. |
-| Q3 | What control lets the child select an option in the software MVP? | Product/Architecture should propose an on-screen interaction for review. No separate decision about age-specific assistance is required to approve D1. |
+| Q2 | What option count and continuation structure should the two stories use? | Research the existing in-story Lunii pattern before proposing the D2 contract. Public sources establish in-story choices, but not a universal reconnection rule. Three choice points per story remains the kickoff specification; no new topology is approved here. |
+| Q3 | What computer controls let the parent operate the listening session and enter selections? | Prepare a simple software interaction using the reference pattern of browsing options and confirming a selection. Do not evaluate independent child computer use or infer future physical-interface usability from this setup. |
 | Q4 | What happens when audio is incomplete, playback is interrupted, or the child makes no choice? When edits are ready, how does the parent complete approval and synchronization, and how is a synchronization request handled during child use? | Parent-only editing, required parent-app connection and nonconcurrent synchronization are confirmed. Remaining details concern readiness, revision approval, wait/reject behavior and playback recovery; no fallback is silently selected. |
 
 These questions concern precise missing behavior, not whether interactive stories belong in the MVP. Product/Architecture should prepare concrete alternatives for each decision rather than reopen product discovery.

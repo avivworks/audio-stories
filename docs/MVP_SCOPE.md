@@ -6,6 +6,7 @@ Status: D1 draft. Read with [PRD.md](PRD.md), [DECISIONS.md](DECISIONS.md), and 
 
 - Software-first experience for an international product, with English as the primary commercial language.
 - Ages 1–5 for the MVP only; the long-term audience will be revisited later.
+- Parent-assisted operation of the computer during the software MVP test. Independent child computer use is not required; assistance in this setup is not evidence about a future child-adapted physical interface.
 - An initial set of two interactive stories created through the parent generation flow, with three choice points per story as specified in the kickoff discussion. Audio is prepared before listening; manual recording is a fallback if suitable Hebrew TTS is unavailable.
 - Parent-controlled content and approval before child access.
 - Only the parent can edit their child's story. Synchronization of new or edited stories requires connection to the parent app and cannot occur while the child is using the playback experience.
