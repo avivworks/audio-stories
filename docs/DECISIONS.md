@@ -1,26 +1,24 @@
 # Audio Stories decision record
 
-This record distinguishes owner-confirmed decisions from interpretations and open specification details. Entries originate in the Foundation kickoff conversation; publishing them does not mean the full D1 draft has been approved.
+This record captures current owner decisions from the Foundation kickoff and PR review. Unresolved behavior is listed separately in the PRD. The full D1 draft remains subject to owner approval.
 
 ## DEC-001 — Initial audience
 
 Status: owner-confirmed.
 
-The owner answered “1-5” when asked for the initial child age range. The product audience is ages 1–5. The amount of parent assistance and test expectations by age are not yet specified.
+The MVP audience is ages 1–5. The long-term product audience will be revisited later. This does not create a requirement for age-specific assistance modes.
+
+Source: [owner clarification](https://github.com/avivworks/audio-stories/pull/1#discussion_r4092344308).
 
 ## DEC-002 — Initial interactive story set
 
-Status: interactive stories and prerecorded options owner-confirmed; detailed branch contract pending.
+Status: interactive stories and parent generation flow owner-confirmed; option count and branch structure pending.
 
-Owner statement:
+The initial MVP uses two interactive stories generated through the parent flow. The kickoff specification uses three choice points per story. Available continuations and their audio are prepared before child listening. TTS is the intended narration path; manual recording is the fallback if suitable Hebrew TTS cannot be found.
 
-> כן. בתור התחלה ובעבור הmvp נייצר 2 סיפורים עם 3 בחירות בתוך הסיפורים. נקליט מראש את האפשרויות.
+Not decided: options per point, branch reconnection, total audio segments/endings, or the software choice control. See PRD Q2–Q3 for the concrete questions and proposed branch behavior.
 
-The initial MVP uses two stories with choices and options recorded in advance. The Product/Architecture partner interpreted this as three choice points in each story and stated that interpretation to the owner. Preserve that distinction until the detailed story contract is confirmed.
-
-Choices belong in the MVP. The earlier assistant recommendation for linear-only stories is withdrawn and has no authority.
-
-Not decided: options per point, branch reconnection, total recordings/endings, human versus synthetic recording, choice input, or removal of any parent-flow capability from the workplan.
+Source: kickoff conversation and [owner clarification of the parent flow and Hebrew fallback](https://github.com/avivworks/audio-stories/pull/1#discussion_r4092531886).
 
 ## DEC-003 — Narration research follows section 13
 
@@ -32,6 +30,16 @@ Section 13 governs narration research: at least two viable English approaches/pr
 
 The source workplan is preserved unchanged; this record documents the clarification.
 
+## DEC-004 — Parent editing and synchronization
+
+Status: owner-confirmed in PR review.
+
+Only the parent can edit their child's story. To synchronize new or edited stories, the child playback experience must be connected to the parent app. Synchronization cannot happen simultaneously with the child using the playback experience.
+
+This defines required behavior for the software-first MVP. It does not select physical hardware, Bluetooth, firmware or a synchronization transport. Detailed revision approval, readiness and interrupted-synchronization behavior remain to be specified before implementation.
+
+Source: [owner synchronization requirement](https://github.com/avivworks/audio-stories/pull/1#discussion_r4092574056).
+
 ## Decision process
 
-The owner approves changes to scope, architecture, data model, acceptance criteria and material dependencies. Product/Architecture prepares concrete proposals and evidence. Agents execute routine work within an approved delivery without repeated product approval. Open details in PRD Q1–Q4 are not automatically approved by their inclusion in a draft.
+The owner approves changes to scope, architecture, data model, acceptance criteria and material dependencies. Product/Architecture prepares concrete proposals and evidence. Agents execute routine work within an approved delivery without repeated product approval. Open details in PRD Q2–Q4 are not automatically approved by their inclusion in a draft.

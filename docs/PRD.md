@@ -10,11 +10,11 @@ Source: [approved Workplan v5](reference/audio_story_mvp_workplan_v5.docx), espe
 
 ## Audience and initial experience
 
-The owner specified ages 1–5. The workplan targets independent child playback. The assistance expected at different ages has not yet been defined; this document does not assume a one-year-old can perform the same actions as a five-year-old.
+The MVP targets ages 1–5. The long-term product age range will be revisited after the MVP. The workplan targets independent child playback. During later usability testing, observe whether the parent needs to help the child select a story or a choice; this is an observation to capture, not a new requirement for age-specific modes or a D1 approval blocker.
 
-The owner confirmed two initial stories, choices within the stories, and options recorded before listening. The working interpretation communicated in the conversation is three choice points per story. Option count and branch structure remain unspecified. See DEC-002 and Q2 below.
+The initial MVP has two interactive stories created through the parent generation flow. The specification uses three choice points per story, as stated in the kickoff discussion. Audio for the available continuations is prepared before listening. TTS is the intended narration path; manual recording is a fallback only if suitable Hebrew TTS cannot be found. The remaining branch questions concern options per point and whether continuations reconnect, not whether choices belong in the MVP. See DEC-002 and Q2 below.
 
-Choices are part of the MVP. A linear-only experience is not the current product baseline.
+Choices are part of the MVP.
 
 ## Permanent boundaries
 
@@ -32,9 +32,12 @@ Choices are part of the MVP. A linear-only experience is not the current product
 | 3 | Request a story. | Generate structured story data through a replaceable provider interface. |
 | 4 | Review, edit or regenerate the story. | Present the content for review; prevent unapproved content from child access. |
 | 5 | Approve the story. | Enforce the parent approval boundary. |
-| 6 | Prepare the listening experience. | The workplan specifies audio generation after story approval; the owner requires the initial choice options to be recorded in advance. The precise preparation method is unresolved in Q1. |
+| 6 | Prepare the listening experience. | Generate audio after story approval through the TTS path. Use manual recording only as a fallback if suitable Hebrew TTS is unavailable. Prepare all available continuations before listening. |
+| 7 | Connect the child's playback experience to the parent app to synchronize new or edited stories. | Synchronization requires this connection and must not run while the child is using the playback experience. Only the parent can edit their child's story. |
 
-The two-story initial content set does not silently remove the parent generation, review, editing or approval capabilities from the workplan. Their relationship to the first test must be resolved explicitly in Q1 before dependent implementation.
+Both initial stories go through the parent generation, review and approval flow. Editing is restricted to the parent for their child's stories. See DEC-004 for the confirmed synchronization boundary.
+
+For the software-first MVP, “device” refers to the device-like child playback experience. The connection/synchronization behavior is required, but its transport and technical implementation remain for architecture design. This decision does not select physical hardware, Bluetooth or firmware.
 
 ## Child journey
 
@@ -47,11 +50,11 @@ The two-story initial content set does not silently remove the parent generation
 | 5 | Listen to the selected continuation. | The choice must lead to its prepared continuation, without generating new content during playback. |
 | 6 | Reach the story ending. | Ending, replay and interrupted-session behavior require explicit specification before implementation. |
 
-The choice input method has not been selected. Child speech input, wake words and voice commands remain excluded by the workplan.
+The software choice control still needs a concrete interaction proposal before implementation. Child speech input, wake words and voice commands remain excluded by the workplan. Parent assistance during testing is a usability observation, not a requirement for a separate assisted mode.
 
 ## Language and narration
 
-English remains the reference path for commercial product quality. Hebrew story text is required for local testing. Under the owner's confirmed section 13 decision, research tests at least two viable English narration approaches/providers and a simple Hebrew path. A limited manually recorded Hebrew story set is an allowed fallback. No provider or recording method is selected by this document.
+English remains the reference path for commercial product quality. Hebrew story text is required for local testing. Under the owner's confirmed section 13 decision, research tests at least two viable English narration approaches/providers and a simple Hebrew path. TTS is the intended path; a limited manually recorded Hebrew story set is the fallback if suitable Hebrew TTS cannot be found. No provider is selected by this document.
 
 ## Traceable verification scenarios
 
@@ -61,7 +64,10 @@ These scenarios express the confirmed boundaries; they do not add quantitative t
 | --- | --- | --- |
 | Child attempts to access an unapproved story or continuation. | Content is not child-accessible. | Workplan sections 2 and 5. |
 | Child selects a prepared alternative. | Its approved recorded continuation plays without live generation. | Owner confirmation; permanent boundaries. |
-| Initial story set is inspected. | Two stories contain bounded choices and options prepared before listening. | DEC-002; three points per story remains the stated interpretation. |
+| Initial story set is inspected. | Two stories are created through the parent flow, with three choice points per story and audio prepared before listening. | DEC-002; kickoff specification uses three points per story. |
+| Someone other than the parent attempts to edit their child's story. | Editing is not permitted. | DEC-004. |
+| A new or edited story is to be synchronized while the child is using the playback experience. | Synchronization does not run concurrently with child use. | DEC-004; the wait/reject interaction is still to be specified. |
+| The playback experience is not connected to the parent app. | New or edited stories are not synchronized. | DEC-004. |
 | Product exposes child speech conversation. | This is outside the approved product boundary and MVP scope. | Workplan sections 2 and 4. |
 | Local testing requires Hebrew. | Story text supports Hebrew; narration uses a practical path under section 13. | Workplan sections 12–13; DEC-003. |
 
@@ -71,10 +77,9 @@ Independent QA will derive executable acceptance scenarios from the approved con
 
 | ID | Precise missing detail | Why it matters |
 | --- | --- | --- |
-| Q1 | Are the two initial stories prepared manually as an early experience test, prepared through the planned parent generation flow, or delivered in explicitly staged milestones? Does “record in advance” prescribe human recording or only preparation timing? | Avoid silently removing the parent flow or prematurely implementing a TTS provider. Preserve existing scope until the owner resolves the relationship. |
-| Q2 | Confirm three choice points per story, define options per point, and specify whether paths reconnect or remain separate. | Determines content volume and the D2 story contract. No binary branching or 27 endings is assumed. |
-| Q3 | What assistance is expected for ages 1–5, and how does the child select an option in the software MVP? | Makes the independent-use goal testable without choosing physical hardware or adding speech input. |
-| Q4 | What happens when approved content is edited, an alternative lacks ready audio, playback is interrupted, or the child makes no choice? | Defines valid approval/playback behavior and reproducible failure scenarios. No fallback behavior is invented here. |
+| Q2 | How many options appear at each of the three choice points, and do their continuations return to the same next scene or remain separate? Example: choose forest or beach, hear a different scene, then both routes reach the same next choice. | Determines story content and the D2 contract. Proposal for owner review: two options at each point, with a distinct scene for each option followed by reconnection before the next choice; the final alternatives reconnect to a common ending. This is not yet approved. |
+| Q3 | What control lets the child select an option in the software MVP? | Product/Architecture should propose an on-screen interaction for review. No separate decision about age-specific assistance is required to approve D1. |
+| Q4 | What happens when audio is incomplete, playback is interrupted, or the child makes no choice? When edits are ready, how does the parent complete approval and synchronization, and how is a synchronization request handled during child use? | Parent-only editing, required parent-app connection and nonconcurrent synchronization are confirmed. Remaining details concern readiness, revision approval, wait/reject behavior and playback recovery; no fallback is silently selected. |
 
 These questions concern precise missing behavior, not whether interactive stories belong in the MVP. Product/Architecture should prepare concrete alternatives for each decision rather than reopen product discovery.
 

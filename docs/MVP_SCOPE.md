@@ -5,9 +5,10 @@ Status: D1 draft. Read with [PRD.md](PRD.md), [DECISIONS.md](DECISIONS.md), and 
 ## Confirmed product scope
 
 - Software-first experience for an international product, with English as the primary commercial language.
-- Ages 1–5, with assistance expectations still to be specified.
-- An initial set of two interactive stories; advance-recorded options. Three choice points per story is the communicated working interpretation of the owner's wording.
+- Ages 1–5 for the MVP only; the long-term audience will be revisited later.
+- An initial set of two interactive stories created through the parent generation flow, with three choice points per story as specified in the kickoff discussion. Audio is prepared before listening; manual recording is a fallback if suitable Hebrew TTS is unavailable.
 - Parent-controlled content and approval before child access.
+- Only the parent can edit their child's story. Synchronization of new or edited stories requires connection to the parent app and cannot occur while the child is using the playback experience.
 - Bounded, prepared child choices; no live AI generation during listening.
 - Hebrew story text and practical narration for local testing; disproportionate Hebrew-specific engineering is excluded.
 
@@ -20,7 +21,7 @@ Status: D1 draft. Read with [PRD.md](PRD.md), [DECISIONS.md](DECISIONS.md), and 
 - Audio preparation through a provider-agnostic narration layer.
 - Child selection and playback of approved content through a simple device-like software interface.
 
-The owner confirmation about two stories is not treated as authorization to remove these capabilities. The relationship between the initial story set and the parent preparation flow is an explicit open decision in PRD Q1.
+The owner confirmed that both initial stories use the parent generation flow. The device-like software experience must support the confirmed connection and synchronization boundary; physical hardware and connection transport are not selected by that requirement.
 
 ## Kill List
 
