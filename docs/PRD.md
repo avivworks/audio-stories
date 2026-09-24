@@ -14,7 +14,7 @@ The MVP targets ages 1–5. The long-term product age range will be revisited af
 
 The initial MVP has two interactive stories created through the parent generation flow. The specification uses three choice points per story, as stated in the kickoff discussion. Audio for the available continuations is prepared before listening. TTS is the intended narration path; manual recording is a fallback only if suitable Hebrew TTS cannot be found. The remaining branch questions concern options per point and whether continuations reconnect, not whether choices belong in the MVP. See DEC-002 and Q2 below.
 
-Choices are part of the MVP.
+Choices are part of the MVP. Follow Lunii as the interaction reference, distinguishing preliminary choices from in-story choices. Whether preliminary choices change only the setting or substantive narrative content remains an assigned research question. In-story behavior must have finite, bounded content; exact limits and structure remain open pending research and owner decision.
 
 ## Permanent boundaries
 
@@ -81,7 +81,7 @@ Independent QA will derive executable acceptance scenarios from the approved con
 
 | ID | Precise missing detail | Why it matters |
 | --- | --- | --- |
-| Q2 | What option count and continuation structure should the two stories use? | Research the existing in-story Lunii pattern before proposing the D2 contract. Public sources establish in-story choices, but not a universal reconnection rule. Three choice points per story remains the kickoff specification; no new topology is approved here. |
+| Q2 | Do preliminary choices change setting only or narrative content, and what finite structure bounds in-story choices? | Assigned to the [story choice research brief](research/story-choice-research-brief.md). Researchers must supply observed examples and content-volume comparisons before the owner decides. No branch topology, preliminary-choice count or exact bound is approved here; uncontrolled recursive branching and indefinitely extending stories are excluded. |
 | Q3 | What computer controls let the parent operate the listening session and enter selections? | Prepare a simple software interaction using the reference pattern of browsing options and confirming a selection. Do not evaluate independent child computer use or infer future physical-interface usability from this setup. |
 | Q4 | What happens when audio is incomplete, playback is interrupted, or the child makes no choice? When edits are ready, how does the parent complete approval and synchronization, and how is a synchronization request handled during child use? | Parent-only editing, required parent-app connection and nonconcurrent synchronization are confirmed. Remaining details concern readiness, revision approval, wait/reject behavior and playback recovery; no fallback is silently selected. |
 

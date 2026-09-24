@@ -50,6 +50,16 @@ The presence of parent assistance is expected in this setup and is not a useful 
 
 Source: owner clarification that a young child will not operate the computer and that parent assistance in this setup is not comparable to using a child-adapted physical box.
 
+## DEC-006 — Research gate for story choice effects and limits
+
+Status: owner-confirmed research assignment; narrative design decision remains open.
+
+Use Lunii as the reference for the timing of preliminary and in-story choices. Researchers must establish whether preliminary choices change only the setting or substantive story content, and provide data on bounded in-story structures. The owner excludes uncontrolled branches upon branches and indefinitely extending stories. Exact topology and limits are not selected.
+
+The owner will decide after receiving evidence. See the [research brief](research/story-choice-research-brief.md) for deliverables and Definition of Done. The existing two-story scope and parent generation flow remain unchanged. This entry assigns the research topic; it does not claim research execution or completion.
+
+Source: owner instruction in the Foundation conversation to leave these points open for research agents to provide decision inputs.
+
 ## Decision process
 
 The owner approves changes to scope, architecture, data model, acceptance criteria and material dependencies. Product/Architecture prepares concrete proposals and evidence. Agents execute routine work within an approved delivery without repeated product approval. Open details in PRD Q2–Q4 are not automatically approved by their inclusion in a draft.

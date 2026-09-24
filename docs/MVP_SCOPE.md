@@ -11,6 +11,7 @@ Status: D1 draft. Read with [PRD.md](PRD.md), [DECISIONS.md](DECISIONS.md), and 
 - Parent-controlled content and approval before child access.
 - Only the parent can edit their child's story. Synchronization of new or edited stories requires connection to the parent app and cannot occur while the child is using the playback experience.
 - Bounded, prepared child choices; no live AI generation during listening.
+- Choice structure follows existing Lunii patterns as a research reference. The effects of preliminary choices and exact in-story structure remain open pending research. Content must be finite and bounded, without uncontrolled recursive branching or indefinitely extending stories; numerical limits are not yet selected.
 - Hebrew story text and practical narration for local testing; disproportionate Hebrew-specific engineering is excluded.
 
 ## Capabilities retained from the workplan

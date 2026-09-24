@@ -25,6 +25,7 @@ The owner approves the product contract and critical end-to-end flow ambiguities
 - Product/Architecture prepares the draft, checks it against the workplan, and proposes concrete options for unresolved behavior.
 - Owner decides only unresolved product boundaries and behavior, then approves the final contract.
 - Research Agents investigate bounded questions with sources where evidence is needed. Proven products and reusable patterns are checked before custom development recommendations.
+- Story-choice effects and finite branching are assigned to the [story choice research brief](../research/story-choice-research-brief.md). They remain open until evidence is supplied and the owner decides; do not ask the owner to select a topology in advance of that research.
 - Claude Code or another Builder receives this task and repository references; it must not assume access to the conversation. No feature code is part of this task.
 - Independent Reviewer checks fidelity and ambiguity. This author's own consistency checks are not an independent review.
 - Independent QA later turns approved behavior into acceptance scenarios; Builder tests do not substitute for QA.
