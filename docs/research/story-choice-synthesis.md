@@ -2,6 +2,8 @@
 
 Date: 2026-09-24. Status: public-source research pass completed; full research Definition of Done not met. Product behavior remains open for owner decision after evidence gaps are addressed.
 
+Update: the [targeted follow-up](story-choice-followup.md) adds direct author evidence of three finite paths in Flora et Colette and clarifies the remaining access gap. Read that update alongside the initial findings below.
+
 Two agents independently investigated Lunii choice effects and adjacent bounded narrative patterns. Their [source notes](story-choice-source-notes.md) preserve assignments and findings. The Foundation lead checked key sources and synthesized the results. These are separate agent investigations, not a claim of different-model validation. No full Lunii story was played, no paid content was purchased, and no tool or dependency was installed.
 
 ## Findings and evidence

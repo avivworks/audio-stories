@@ -9,7 +9,8 @@ Status: D1 draft. Read with [PRD.md](PRD.md), [DECISIONS.md](DECISIONS.md), and 
 - Parent-assisted operation of the computer during the software MVP test. Independent child computer use is not required; assistance in this setup is not evidence about a future child-adapted physical interface.
 - An initial set of two interactive stories created through the parent generation flow, with three choice points per story as specified in the kickoff discussion. Audio is prepared before listening; manual recording is a fallback if suitable Hebrew TTS is unavailable.
 - Parent-controlled content and approval before child access.
-- Only the parent can edit their child's story. Synchronization of new or edited stories requires connection to the parent app and cannot occur while the child is using the playback experience.
+- A real parent interface on computer/phone, separate from child playback. Minimal software playback controls support the test; they do not imitate a physical child-device interface.
+- Only the parent can edit their child's story. Connecting the child device to the parent computer/phone for synchronization requires no active story. Preserve this software contract without implementing physical connection or device-interface simulation.
 - Bounded, prepared child choices; no live AI generation during listening.
 - Choice structure follows existing Lunii patterns as a research reference. The effects of preliminary choices and exact in-story structure remain open pending research. Content must be finite and bounded, without uncontrolled recursive branching or indefinitely extending stories; numerical limits are not yet selected.
 - Hebrew story text and practical narration for local testing; disproportionate Hebrew-specific engineering is excluded.
@@ -21,15 +22,16 @@ Status: D1 draft. Read with [PRD.md](PRD.md), [DECISIONS.md](DECISIONS.md), and 
 - Generate structured stories through a provider-agnostic LLM layer.
 - Parent review, editing, regeneration and approval.
 - Audio preparation through a provider-agnostic narration layer.
-- Child selection and playback of approved content through a simple device-like software interface.
+- Selection and playback of approved content in a software test surface, operated by the parent and separate from the real parent content-management interface.
 
-The owner confirmed that both initial stories use the parent generation flow. The device-like software experience must support the confirmed connection and synchronization boundary; physical hardware and connection transport are not selected by that requirement.
+The owner confirmed that both initial stories use the parent generation flow. DEC-007 explicitly clarifies the workplan's device-like wording: this MVP tests software and a real parent interface, not a simulation of the physical child interface. Physical hardware and connection transport remain out of scope.
 
 ## Kill List
 
 These items remain outside the MVP under Workplan section 4:
 
 - Final physical hardware, firmware, Bluetooth, manufacturing and industrial design.
+- Simulation of the physical child interface or physical device connection on the computer (owner clarification, DEC-007).
 - Payments, subscriptions and marketplace.
 - Production-scale analytics, monitoring and infrastructure.
 - Large content libraries or broad multilingual localization.

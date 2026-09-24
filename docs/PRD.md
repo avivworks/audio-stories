@@ -4,7 +4,7 @@ Status: D1 draft for owner review. This document is not authorization to impleme
 
 ## Purpose and sources
 
-Audio Stories is a software-first MVP for an international audio-story product. A parent controls content preparation and approval; a child experiences approved stories through a simple device-like interface with bounded choices. English is the primary commercial language. Hebrew supports local MVP testing without disproportionate localization work.
+Audio Stories is a software-first MVP for an international audio-story product. The real parent interface on computer/phone controls content preparation and approval. It is separate from the child-facing experience. The MVP tests story and audio software with parent-operated playback controls; it does not simulate the physical child device or its interface. English is the primary commercial language. Hebrew supports local MVP testing without disproportionate localization work.
 
 Source: [approved Workplan v5](reference/audio_story_mvp_workplan_v5.docx), especially sections 1–5 and 11–14, plus the owner confirmations recorded in [DECISIONS.md](DECISIONS.md). This draft consolidates those sources. Unresolved details below are not approved requirements.
 
@@ -33,17 +33,17 @@ Choices are part of the MVP. Follow Lunii as the interaction reference, distingu
 | 4 | Review, edit or regenerate the story. | Present the content for review; prevent unapproved content from child access. |
 | 5 | Approve the story. | Enforce the parent approval boundary. |
 | 6 | Prepare the listening experience. | Generate audio after story approval through the TTS path. Use manual recording only as a fallback if suitable Hebrew TTS is unavailable. Prepare all available continuations before listening. |
-| 7 | Connect the child's playback experience to the parent app to synchronize new or edited stories. | Synchronization requires this connection and must not run while the child is using the playback experience. Only the parent can edit their child's story. |
+| 7 | In the device integration flow, connect the child device to the parent computer/phone to synchronize new or edited stories. | Connection requires that no story is active. Synchronization does not overlap with child story use. Physical connection UI or hardware simulation is not part of this software MVP. |
 
 Both initial stories go through the parent generation, review and approval flow. Editing is restricted to the parent for their child's stories. See DEC-004 for the confirmed synchronization boundary.
 
-For the software-first MVP, “device” refers to the device-like child playback experience. The connection/synchronization behavior is required, but its transport and technical implementation remain for architecture design. This decision does not select physical hardware, Bluetooth or firmware.
+The parent interface is an actual product surface for computer/phone and remains separate from child playback. Software playback controls exist only to exercise content, choices and audio; do not copy physical controls or implement a device-connection simulation. Preserve the connection precondition (no active story) as a software contract for later device integration. Transport and hardware remain outside this phase. Whether a paused story counts as active remains a precise state-definition question, not an assumed exception.
 
 ## Child journey
 
 | Step | Child action | Required boundary |
 | --- | --- | --- |
-| 1 | Enter the device-like story experience. | Only approved content is accessible. |
+| 1 | Start the software listening test with the parent operating the controls. | Only approved content is accessible; this is separate from the parent content-management interface and does not simulate physical controls. |
 | 2 | Select a story from the initial set. | Two stories are prepared for the initial MVP experience. |
 | 3 | Listen to the story. | No live AI generation or open conversation. |
 | 4 | Choose at a story choice point. | Selection uses previously prepared, recorded and approved alternatives. |
@@ -70,7 +70,7 @@ These scenarios express the confirmed boundaries; they do not add quantitative t
 | Child selects a prepared alternative. | Its approved recorded continuation plays without live generation. | Owner confirmation; permanent boundaries. |
 | Initial story set is inspected. | Two stories are created through the parent flow, with three choice points per story and audio prepared before listening. | DEC-002; kickoff specification uses three points per story. |
 | Someone other than the parent attempts to edit their child's story. | Editing is not permitted. | DEC-004. |
-| A new or edited story is to be synchronized while the child is using the playback experience. | Synchronization does not run concurrently with child use. | DEC-004; the wait/reject interaction is still to be specified. |
+| A connection to the parent computer/phone is requested while a story is active. | The connection precondition is not satisfied; connection for synchronization cannot start. | DEC-004 and DEC-007; verify the software contract without simulating physical UI. |
 | The playback experience is not connected to the parent app. | New or edited stories are not synchronized. | DEC-004. |
 | Product exposes child speech conversation. | This is outside the approved product boundary and MVP scope. | Workplan sections 2 and 4. |
 | Local testing requires Hebrew. | Story text supports Hebrew; narration uses a practical path under section 13. | Workplan sections 12–13; DEC-003. |
@@ -82,8 +82,8 @@ Independent QA will derive executable acceptance scenarios from the approved con
 | ID | Precise missing detail | Why it matters |
 | --- | --- | --- |
 | Q2 | Do preliminary choices change setting only or narrative content, and what finite structure bounds in-story choices? | Assigned to the [story choice research brief](research/story-choice-research-brief.md). Researchers must supply observed examples and content-volume comparisons before the owner decides. No branch topology, preliminary-choice count or exact bound is approved here; uncontrolled recursive branching and indefinitely extending stories are excluded. |
-| Q3 | What computer controls let the parent operate the listening session and enter selections? | Prepare a simple software interaction using the reference pattern of browsing options and confirming a selection. Do not evaluate independent child computer use or infer future physical-interface usability from this setup. |
-| Q4 | What happens when audio is incomplete, playback is interrupted, or the child makes no choice? When edits are ready, how does the parent complete approval and synchronization, and how is a synchronization request handled during child use? | Parent-only editing, required parent-app connection and nonconcurrent synchronization are confirmed. Remaining details concern readiness, revision approval, wait/reject behavior and playback recovery; no fallback is silently selected. |
+| Q3 | What minimal software playback controls are needed to test listening and choices, separately from the real parent interface? | Prepare functional test controls, not a physical-device imitation. Independent child computer use and future physical-interface usability are not tested here. |
+| Q4 | What happens when audio is incomplete, playback is interrupted, or no choice is made? How is an edited version approved and made ready? What states count as an active story, including pause? | Only the parent edits; connection for synchronization requires no active story. This precondition is settled. Readiness, revision approval and playback state details remain to specify; no hardware-connection UX is required in this MVP. |
 
 These questions concern precise missing behavior, not whether interactive stories belong in the MVP. Product/Architecture should prepare concrete alternatives for each decision rather than reopen product discovery.
 

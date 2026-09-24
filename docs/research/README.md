@@ -9,6 +9,8 @@ Research starts with a bounded question and ends with evidence for an owner deci
 - [Story-choice brief](story-choice-research-brief.md): scope, constraints and Definition of Done.
 - [Initial Lunii evidence](lunii-interaction-reference.md): official-source findings and access limits.
 - [Research synthesis](story-choice-synthesis.md): independent findings, content-volume comparison, reuse opportunities and remaining evidence gaps.
+- [Targeted follow-up](story-choice-followup.md): new author evidence and remaining access constraints.
+- [Parallel research handoff](parallel-research-handoff.md): self-contained Claude/Gemini assignments and how to return reports.
 - Use the [research report template](research-report-template.md) for future evidence packages.
 
 ## Execution and synthesis

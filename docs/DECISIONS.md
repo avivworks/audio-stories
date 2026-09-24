@@ -34,7 +34,7 @@ The source workplan is preserved unchanged; this record documents the clarificat
 
 Status: owner-confirmed in PR review.
 
-Only the parent can edit their child's story. To synchronize new or edited stories, the child playback experience must be connected to the parent app. Synchronization cannot happen simultaneously with the child using the playback experience.
+Only the parent can edit their child's story. Synchronization requires connection to the parent app. As clarified in DEC-007, connecting the child device to the parent computer/phone requires no active story; the rule applies at connection, not merely during transfer. Synchronization cannot overlap with child story use.
 
 This defines required behavior for the software-first MVP. It does not select physical hardware, Bluetooth, firmware or a synchronization transport. Detailed revision approval, readiness and interrupted-synchronization behavior remain to be specified before implementation.
 
@@ -59,6 +59,16 @@ Use Lunii as the reference for the timing of preliminary and in-story choices. R
 The owner will decide after receiving evidence. See the [research brief](research/story-choice-research-brief.md) for deliverables and Definition of Done. The existing two-story scope and parent generation flow remain unchanged. This entry assigns the research topic; it does not claim research execution or completion.
 
 Source: owner instruction in the Foundation conversation to leave these points open for research agents to provide decision inputs.
+
+## DEC-007 — Real parent interface and software-only playback testing
+
+Status: owner-confirmed in the Foundation conversation on 2026-09-24.
+
+The MVP tests software. It must not simulate the physical child interface on a computer. The parent interface is real product UI for computer/phone and is separate from the child-facing experience. Minimal controls for exercising playback and choices do not represent or evaluate future physical controls.
+
+To connect the child device to the parent computer/phone there must be no active story. This is the software integration precondition; it does not authorize physical-device connection simulation, Bluetooth, firmware or hardware development in the MVP. The exact meaning of active in paused/interrupted states still needs definition before dependent implementation.
+
+This owner clarification governs references to a device-like interface in the unchanged workplan. Record the distinction explicitly rather than treating computer interaction as a proxy for physical usability.
 
 ## Decision process
 
