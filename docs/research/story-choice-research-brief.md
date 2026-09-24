@@ -1,6 +1,6 @@
 # Story choice research brief
 
-Status: scoped for research; not yet executed. Owner decision remains open.
+Status: first public-source pass completed on 2026-09-24 by two independent agents. See the [synthesis](story-choice-synthesis.md). Full Definition of Done remains unmet: paired full-content listening and complete relevant Lunii topology have not been verified. Owner decision remains open.
 
 ## Purpose
 
@@ -40,4 +40,4 @@ The package supports an owner decision about preliminary-choice effects and boun
 
 Research Lead scopes assignments and determines whether independent model researchers are useful. Researchers collect evidence independently before synthesis when multiple models are used. Product/Architecture translates the synthesis into concrete options. The owner decides the behavior and limits; only then may the corresponding D2 story contract and feature task be finalized.
 
-This brief queues research; it does not dispatch agents or authorize purchases. Other independent Foundation work may continue. Do not ask the owner to choose a branching model before supplying the research package.
+The Foundation lead dispatched the two assignments after the owner instructed the team to proceed. No purchases are authorized. Other independent Foundation work may continue. Do not ask the owner to choose a branching model before supplying the research package.
