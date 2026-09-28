@@ -13,3 +13,19 @@ export interface SynthesizedAudio {
 export interface NarrationSynthesizer {
   synthesize(text: string, language: Language): Promise<Result<SynthesizedAudio, ProviderFailure>>;
 }
+
+// One explicit voice from one provider, e.g. for the narration benchmark.
+export interface VoiceSpec {
+  provider: "elevenlabs" | "google";
+  voiceId: string;
+  model?: string;
+}
+
+// Speaks with a named voice, bypassing the per-language configuration (benchmark only).
+export interface VoiceSampler {
+  speakWith(
+    text: string,
+    language: Language,
+    voice: VoiceSpec,
+  ): Promise<Result<SynthesizedAudio, ProviderFailure>>;
+}

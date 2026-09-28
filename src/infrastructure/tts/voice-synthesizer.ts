@@ -1,6 +1,10 @@
 import { err, type Result } from "@/domain/shared/result";
 import type { ProviderFailure } from "@/interfaces/errors";
-import type { NarrationSynthesizer, SynthesizedAudio } from "@/interfaces/narration-synthesizer";
+import type {
+  NarrationSynthesizer,
+  SynthesizedAudio,
+  VoiceSampler,
+} from "@/interfaces/narration-synthesizer";
 import type { Language } from "@/schemas/story/v1/story";
 import type { TtsProvider, VoiceChoice } from "./voice-config";
 
@@ -29,6 +33,24 @@ export class ConfiguredNarrationSynthesizer implements NarrationSynthesizer {
         code: "rejected",
         retryable: false,
         message: `No narration voice is configured for ${language}`,
+      } satisfies ProviderFailure);
+    }
+    return engine.speak(text, language, voice);
+  }
+}
+
+// Speaks with whichever engine the named voice belongs to (narration benchmark).
+export class EngineVoiceSampler implements VoiceSampler {
+  constructor(private readonly engines: Partial<Record<TtsProvider, VoiceEngine>>) {}
+
+  async speakWith(text: string, language: Language, voice: VoiceChoice) {
+    const engine = this.engines[voice.provider];
+    if (!engine) {
+      return err({
+        kind: "provider",
+        code: "rejected",
+        retryable: false,
+        message: `No ${voice.provider} credentials are configured`,
       } satisfies ProviderFailure);
     }
     return engine.speak(text, language, voice);

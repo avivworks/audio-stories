@@ -1,0 +1,30 @@
+{
+  "language": "en",
+  "passages": [
+    {
+      "id": "en-narration",
+      "focus": "plain narration and pacing",
+      "text": "Once upon a time, in a little house by the sea, there lived a girl who loved to watch the boats. Every morning she waved to the fishermen, and every evening she counted the stars until she fell asleep."
+    },
+    {
+      "id": "en-names",
+      "focus": "names, including unusual and Hebrew names",
+      "text": "Noa, Ido and their friend Yael walked to the park with Grandma Tzipi and a puppy called Pickle."
+    },
+    {
+      "id": "en-dialogue",
+      "focus": "dialogue between characters",
+      "text": "\"Where are you going?\" asked the little rabbit. \"To the top of the hill,\" said the fox, \"to see the moon come up.\" \"Can I come too?\" whispered the rabbit."
+    },
+    {
+      "id": "en-question",
+      "focus": "a question to the listener",
+      "text": "Can you guess what was inside the tiny box? It was something soft, and round, and it made a little ringing sound."
+    },
+    {
+      "id": "en-choice",
+      "focus": "a choice prompt read to a pre-reader",
+      "text": "Where should we go next: the forest or the sea?"
+    }
+  ]
+}

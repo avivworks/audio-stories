@@ -28,6 +28,132 @@ export type Database = {
   };
   public: {
     Tables: {
+      benchmark_clips: {
+        Row: {
+          created_at: string;
+          duration_ms: number;
+          id: string;
+          language: string;
+          model: string | null;
+          passage_id: string;
+          provider: string;
+          storage_path: string;
+          voice: string;
+        };
+        Insert: {
+          created_at?: string;
+          duration_ms: number;
+          id?: string;
+          language: string;
+          model?: string | null;
+          passage_id: string;
+          provider: string;
+          storage_path: string;
+          voice: string;
+        };
+        Update: {
+          created_at?: string;
+          duration_ms?: number;
+          id?: string;
+          language?: string;
+          model?: string | null;
+          passage_id?: string;
+          provider?: string;
+          storage_path?: string;
+          voice?: string;
+        };
+        Relationships: [];
+      };
+      benchmark_ratings: {
+        Row: {
+          clip_id: string;
+          created_at: string;
+          followed: string;
+          names_and_dialogue: number;
+          naturalness: number;
+          notes: string;
+          pleasant: number;
+          pronunciation: number;
+          session_id: string;
+        };
+        Insert: {
+          clip_id: string;
+          created_at?: string;
+          followed: string;
+          names_and_dialogue: number;
+          naturalness: number;
+          notes?: string;
+          pleasant: number;
+          pronunciation: number;
+          session_id: string;
+        };
+        Update: {
+          clip_id?: string;
+          created_at?: string;
+          followed?: string;
+          names_and_dialogue?: number;
+          naturalness?: number;
+          notes?: string;
+          pleasant?: number;
+          pronunciation?: number;
+          session_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "benchmark_ratings_clip_id_fkey";
+            columns: ["clip_id"];
+            isOneToOne: false;
+            referencedRelation: "benchmark_clips";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "benchmark_ratings_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "benchmark_sessions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      benchmark_sessions: {
+        Row: {
+          child_age: number | null;
+          created_at: string;
+          id: string;
+          language: string;
+          operator_id: string;
+        };
+        Insert: {
+          child_age?: number | null;
+          created_at?: string;
+          id?: string;
+          language: string;
+          operator_id?: string;
+        };
+        Update: {
+          child_age?: number | null;
+          created_at?: string;
+          id?: string;
+          language?: string;
+          operator_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "benchmark_sessions_operator_id_fkey";
+            columns: ["operator_id"];
+            isOneToOne: false;
+            referencedRelation: "parents";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "benchmark_sessions_operator_id_fkey";
+            columns: ["operator_id"];
+            isOneToOne: false;
+            referencedRelation: "pilot_family_cohorts";
+            referencedColumns: ["parent_id"];
+          },
+        ];
+      };
       child_profiles: {
         Row: {
           age_years: number;
@@ -464,6 +590,21 @@ export type Database = {
       };
     };
     Views: {
+      benchmark_results: {
+        Row: {
+          followed_share: number | null;
+          language: string | null;
+          model: string | null;
+          names_and_dialogue: number | null;
+          naturalness: number | null;
+          pleasant: number | null;
+          pronunciation: number | null;
+          provider: string | null;
+          ratings: number | null;
+          voice: string | null;
+        };
+        Relationships: [];
+      };
       pilot_family_cohorts: {
         Row: {
           cohort: string | null;

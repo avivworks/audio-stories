@@ -23,6 +23,7 @@ export default defineConfig({
       // Live-provider suites: opt-in only, they cost real API credits.
       { resolve: { alias }, test: { name: "live", include: ["tests/live/**/*.test.ts"] } },
       { resolve: { alias }, test: { name: "eval", include: ["evaluation/**/*.eval.ts"] } },
+      { resolve: { alias }, test: { name: "benchmark", include: ["evaluation/benchmark/*.run.ts"] } },
     ],
   },
 });

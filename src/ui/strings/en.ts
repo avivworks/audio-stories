@@ -42,6 +42,26 @@ export const strings = {
     metricsIntro: "Each pilot question separately, by language cohort and device-owner tag.",
     exportEvents: "Download events (CSV)",
     exportMetrics: "Download metrics (CSV)",
+    benchmark: "Narration benchmark",
+    benchmarkIntro:
+      "Run before recruiting pilot families (plan R40). Play each clip to a child aged 3–6 and rate it. Clip order is shuffled per session and providers are hidden.",
+    noClips:
+      "No clips yet. Add candidate voices to evaluation/benchmark/candidates.json and run npm run benchmark:generate.",
+    startSession: "Start a listening session",
+    childAge: "Child's age",
+    results: "Results",
+    exportBenchmark: "Download results (CSV)",
+    clip: "Clip",
+    rate: {
+      naturalness: "Natural (1–5)",
+      pronunciation: "Pronunciation (1–5)",
+      followed: "Did the child follow it?",
+      pleasant: "Pleasant to hear again (1–5)",
+      namesAndDialogue: "Names and dialogue (1–5)",
+      notes: "Notes",
+      save: "Save rating",
+      saved: "Rated",
+    },
     tags: {
       existing_device_user: "Already uses Yoto, Tonies or similar",
       cohort_english: "English-speaking cohort",

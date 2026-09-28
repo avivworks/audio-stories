@@ -29,6 +29,7 @@
     "src/**/*.tsx",
     "tests/**/*.ts",
     "scripts/**/*.ts",
+    "evaluation/**/*.ts",
     ".next/types/**/*.ts",
     "*.config.ts",
     ".next/dev/types/**/*.ts"

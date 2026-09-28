@@ -16,7 +16,7 @@ Filled in by U13 (evaluation suite) and U12 (narration benchmark). Starting thre
 - Runs before main pilot recruitment with children aged about 3–6.
 - Both providers, shared English and Hebrew scripts covering names, dialogue, questions and choice prompts.
 - Criteria: naturalness, pronunciation, whether children follow comfortably, pleasantness for repeated listening, handling of names and dialogue.
-- The decision and the resulting voice config are recorded in `docs/research/narration-benchmark.md`.
+- The procedure, the decision and the resulting voice config are in `docs/research/narration-benchmark.md`.
 
 ## Regression method
 

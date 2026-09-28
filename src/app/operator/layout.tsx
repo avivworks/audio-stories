@@ -18,6 +18,9 @@ export default async function OperatorLayout({ children }: { children: React.Rea
         <Link href="/operator/metrics" className="underline">
           {t.metrics}
         </Link>
+        <Link href="/operator/benchmark" className="underline">
+          {t.benchmark}
+        </Link>
         <Link href="/parent" className="ml-auto underline">
           {strings.parent.title}
         </Link>
