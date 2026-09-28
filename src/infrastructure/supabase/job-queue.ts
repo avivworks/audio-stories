@@ -4,10 +4,7 @@ import type { TablesUpdate } from "./database.types";
 
 // Backed by the jobs table and the claim_job function; needs the service client.
 export class SupabaseJobQueue implements JobQueue {
-  constructor(
-    private readonly db: Db,
-    private readonly leaseSeconds = 300,
-  ) {}
+  constructor(private readonly db: Db) {}
 
   async enqueue(job: { kind: JobKind; versionId: string; slotKey?: string }) {
     const { data, error } = await this.db
@@ -19,8 +16,8 @@ export class SupabaseJobQueue implements JobQueue {
     return data.id;
   }
 
-  async claim(): Promise<Job | null> {
-    const { data, error } = await this.db.rpc("claim_job", { lease_seconds: this.leaseSeconds });
+  async claim(leaseSeconds: number): Promise<Job | null> {
+    const { data, error } = await this.db.rpc("claim_job", { lease_seconds: leaseSeconds });
     if (error) throw new Error(`Could not claim job: ${error.message}`);
     const row = data?.[0];
     if (!row) return null;

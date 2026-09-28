@@ -1,5 +1,6 @@
 import type { Result } from "@/domain/shared/result";
 import type { VersionState } from "@/domain/story/lifecycle";
+import type { AgeYears } from "@/schemas/profile";
 import type { Language, ShapeId, StoryDocument } from "@/schemas/story/v1/story";
 import type { ValidationFailure } from "./errors";
 
@@ -53,6 +54,8 @@ export interface StoryRepository {
     },
   ): Promise<{ versionId: string; versionNumber: number }>;
   getVersion(versionId: string): Promise<Result<VersionRecord, ValidationFailure | NotFound>>;
+  // The child a version's story is for, or null for baseline stories that belong to no child.
+  getChildForVersion(versionId: string): Promise<{ nickname: string; ageYears: AgeYears } | null>;
   updateVersion(
     versionId: string,
     changes: { state?: VersionState; document?: StoryDocument; failure?: unknown; inputs?: StoryInputs },
@@ -73,7 +76,7 @@ export interface Job {
 export interface JobQueue {
   enqueue(job: { kind: JobKind; versionId: string; slotKey?: string }): Promise<number>;
   // Claims one ready job (or one whose lease expired), or null when none is ready.
-  claim(): Promise<Job | null>;
+  claim(leaseSeconds: number): Promise<Job | null>;
   succeed(jobId: number): Promise<void>;
   // Schedules another attempt after `delaySeconds`.
   retryLater(jobId: number, error: string, delaySeconds: number): Promise<void>;

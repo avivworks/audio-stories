@@ -1,3 +1,4 @@
+import { AgeYearsSchema } from "@/schemas/profile";
 import { err, ok, type Result } from "@/domain/shared/result";
 import type { VersionState } from "@/domain/story/lifecycle";
 import type { ValidationFailure } from "@/interfaces/errors";
@@ -109,6 +110,19 @@ export class SupabaseStoryRepository implements StoryRepository {
       document,
       failure: data.failure,
     });
+  }
+
+  async getChildForVersion(versionId: string) {
+    const { data, error } = await this.db
+      .from("story_versions")
+      .select(
+        "stories!story_versions_story_id_fkey(child_profiles!stories_child_profile_id_fkey(nickname, age_years))",
+      )
+      .eq("id", versionId)
+      .single();
+    if (error) throw new Error(`Could not read child for version: ${error.message}`);
+    const child = data.stories?.child_profiles;
+    return child ? { nickname: child.nickname, ageYears: AgeYearsSchema.parse(child.age_years) } : null;
   }
 
   async updateVersion(

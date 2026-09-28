@@ -16,6 +16,8 @@ export default defineConfig({
           include: ["tests/integration/**/*.test.ts"],
           globalSetup: ["tests/integration/support/global-setup.ts"],
           testTimeout: 30_000,
+          // Files share one database (and one jobs table), so run them one at a time.
+          fileParallelism: false,
         },
       },
       // Live-provider suites: opt-in only, they cost real API credits.

@@ -99,7 +99,9 @@ describe("job queue", () => {
     const ids = await Promise.all(
       Array.from({ length: 5 }, () => queue.enqueue({ kind: "generate_version", versionId })),
     );
-    const claims = await Promise.all(Array.from({ length: 10 }, () => new SupabaseJobQueue(admin()).claim()));
+    const claims = await Promise.all(
+      Array.from({ length: 10 }, () => new SupabaseJobQueue(admin()).claim(300)),
+    );
     const claimed = claims.filter((job) => job !== null).map((job) => job!.id);
     expect(new Set(claimed).size).toBe(claimed.length);
     expect(claimed.sort()).toEqual(ids.sort());
@@ -109,19 +111,19 @@ describe("job queue", () => {
   it("does not return a job scheduled for later", async () => {
     const queue = new SupabaseJobQueue(admin());
     const id = await queue.enqueue({ kind: "generate_version", versionId });
-    expect((await queue.claim())?.id).toBe(id);
+    expect((await queue.claim(300))?.id).toBe(id);
     await queue.retryLater(id, "provider unavailable", 60);
-    expect(await queue.claim()).toBeNull();
+    expect(await queue.claim(300)).toBeNull();
     await queue.fail(id, "done with test");
   });
 
   it("reclaims a job whose lease expired after a crash", async () => {
-    const shortLease = new SupabaseJobQueue(admin(), 1);
+    const shortLease = new SupabaseJobQueue(admin());
     const id = await shortLease.enqueue({ kind: "narrate_clip", versionId, slotKey: "opening" });
-    const first = await shortLease.claim();
+    const first = await shortLease.claim(1);
     expect(first?.id).toBe(id);
     await new Promise((resolve) => setTimeout(resolve, 1500));
-    const again = await shortLease.claim();
+    const again = await shortLease.claim(1);
     expect(again?.id).toBe(id);
     expect(again?.attempts).toBe(2);
     await shortLease.succeed(id);
