@@ -10,4 +10,21 @@ Start here:
 - `docs/DATA_MODEL.md` — the story schema and entities.
 - `docs/plans/` — plans and task specs.
 
-Setup and commands are added with the project skeleton.
+## Setup
+
+Requires Node 22 or later. Local database tests also need Docker (for `supabase start`).
+
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+## Commands
+
+| Command                    | What it does                                                                         |
+| -------------------------- | ------------------------------------------------------------------------------------ |
+| `npm run check`            | Format check, lint (including layer boundaries), type-check, unit and contract tests |
+| `npm run test:integration` | Database and job tests against local Supabase                                        |
+| `npm run test:e2e`         | Browser end-to-end tests (Playwright)                                                |
+| `npm run eval`             | Live story-generation evaluation                                                     |

@@ -1,1 +1,12 @@
 .context/compound-engineering/
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.env
+.env.local
+.env*.local
+playwright-report/
+test-results/
+supabase/.temp/
+.DS_Store

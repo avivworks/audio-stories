@@ -1,0 +1,8 @@
+.next
+node_modules
+docs/archive
+playwright-report
+test-results
+package-lock.json
+supabase/.temp
+docs/plans

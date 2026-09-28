@@ -15,12 +15,12 @@ A story version is one JSON document:
 
 ### Slots and prompts per shape
 
-| Shape | Story segments (slot keys) | Prompts | Paths |
-|---|---|---|---|
-| `linear` | `part1`, `part2`, `part3` | none | 1 |
-| `shape1` | `opening`, `ending1`, `ending2` | `choice` | 2 |
-| `shape2` | `opening`, `pickA1`, `pickA2`, `middle`, `ending1`, `ending2` | `pickA`, `choice` | 4 |
-| `shape3` | `opening`, `pickA1`, `pickA2`, `pickB1`, `pickB2`, `middle`, `ending1`, `ending2` | `pickA`, `pickB`, `choice` | 8 |
+| Shape    | Story segments (slot keys)                                                        | Prompts                    | Paths |
+| -------- | --------------------------------------------------------------------------------- | -------------------------- | ----- |
+| `linear` | `part1`, `part2`, `part3`                                                         | none                       | 1     |
+| `shape1` | `opening`, `ending1`, `ending2`                                                   | `choice`                   | 2     |
+| `shape2` | `opening`, `pickA1`, `pickA2`, `middle`, `ending1`, `ending2`                     | `pickA`, `choice`          | 4     |
+| `shape3` | `opening`, `pickA1`, `pickA2`, `pickB1`, `pickB2`, `middle`, `ending1`, `ending2` | `pickA`, `pickB`, `choice` | 8     |
 
 Playback order: upfront pick prompts first (before any narration of the story), then `opening`, the chosen pick-bound scenes, `middle`, the `choice` prompt, and the chosen ending. Linear plays `part1`–`part3`.
 
@@ -33,19 +33,19 @@ Playback order: upfront pick prompts first (before any narration of the story), 
 
 ## Entities
 
-| Entity | Purpose |
-|---|---|
-| Parent | Supabase Auth user plus profile: operator flag, consent timestamp |
-| Consent | Which provider list the parent accepted, and when |
-| Family tag | Optional pilot tags (existing device user; language cohort) |
-| Child profile | Nickname, age band (3–6), preferences |
-| Story | Belongs to a child profile, or to the operator as a baseline story; points at its published version |
-| Library entry | Links a baseline story into a child's library without copying it |
-| Story version | The JSON document, state, inputs snapshot, manifest after publish |
-| Narration asset | One audio file per slot and prompt of a version: source (generated or uploaded), storage path, duration |
-| Job | `generate_version` or `narrate_clip`, with attempts, next run time and last error |
-| Pilot event | Append-only behavioral events without story text |
-| Benchmark run and rating | Narration benchmark sessions and ratings |
+| Entity                   | Purpose                                                                                                 |
+| ------------------------ | ------------------------------------------------------------------------------------------------------- |
+| Parent                   | Supabase Auth user plus profile: operator flag, consent timestamp                                       |
+| Consent                  | Which provider list the parent accepted, and when                                                       |
+| Family tag               | Optional pilot tags (existing device user; language cohort)                                             |
+| Child profile            | Nickname, age band (3–6), preferences                                                                   |
+| Story                    | Belongs to a child profile, or to the operator as a baseline story; points at its published version     |
+| Library entry            | Links a baseline story into a child's library without copying it                                        |
+| Story version            | The JSON document, state, inputs snapshot, manifest after publish                                       |
+| Narration asset          | One audio file per slot and prompt of a version: source (generated or uploaded), storage path, duration |
+| Job                      | `generate_version` or `narrate_clip`, with attempts, next run time and last error                       |
+| Pilot event              | Append-only behavioral events without story text                                                        |
+| Benchmark run and rating | Narration benchmark sessions and ratings                                                                |
 
 ## Story version states
 
