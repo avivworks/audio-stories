@@ -9,7 +9,15 @@ export default defineConfig({
     projects: [
       { resolve: { alias }, test: { name: "unit", include: ["tests/unit/**/*.test.ts"] } },
       { resolve: { alias }, test: { name: "contract", include: ["tests/contract/**/*.test.ts"] } },
-      { resolve: { alias }, test: { name: "integration", include: ["tests/integration/**/*.test.ts"] } },
+      {
+        resolve: { alias },
+        test: {
+          name: "integration",
+          include: ["tests/integration/**/*.test.ts"],
+          globalSetup: ["tests/integration/support/global-setup.ts"],
+          testTimeout: 30_000,
+        },
+      },
       // Live-provider suites: opt-in only, they cost real API credits.
       { resolve: { alias }, test: { name: "live", include: ["tests/live/**/*.test.ts"] } },
       { resolve: { alias }, test: { name: "eval", include: ["evaluation/**/*.eval.ts"] } },
