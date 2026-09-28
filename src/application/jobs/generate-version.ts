@@ -29,7 +29,29 @@ export interface GenerationFailure {
 
 type Attempt = { ok: true; story: StoryDocument } | { ok: false; failure: GenerationFailure };
 
+export interface CheckedGeneration {
+  result: Attempt;
+  // Every attempt in order; the second exists only when the first failed the rules or the review.
+  attempts: Attempt[];
+}
+
 // generate → rule checks → safety review, regenerating once with the reasons as a note (plan KTD4).
+// Shared by the generation job and the evaluation suite, so both measure the same pipeline.
+export async function generateWithChecks(
+  request: StoryRequest,
+  deps: Omit<GenerateDeps, "stories">,
+): Promise<CheckedGeneration> {
+  const first = await attemptOnce(request, deps);
+  if (first.ok || (first.failure.kind !== "rules" && first.failure.kind !== "review")) {
+    return { result: first, attempts: [first] };
+  }
+  const note = [request.note, `The previous draft was rejected: ${first.failure.reasons.join("; ")}`]
+    .filter(Boolean)
+    .join("\n");
+  const second = await attemptOnce({ ...request, note }, deps);
+  return { result: second, attempts: [first, second] };
+}
+
 export async function generateVersion(job: Job, deps: GenerateDeps): Promise<void> {
   const read = await deps.stories.getVersion(job.versionId);
   if (!read.ok) throw new Error(read.error.message);
@@ -50,13 +72,7 @@ export async function generateVersion(job: Job, deps: GenerateDeps): Promise<voi
     note: version.inputs.note,
   };
 
-  let attempt = await attemptOnce(request, deps);
-  if (!attempt.ok && (attempt.failure.kind === "rules" || attempt.failure.kind === "review")) {
-    const note = [request.note, `The previous draft was rejected: ${attempt.failure.reasons.join("; ")}`]
-      .filter(Boolean)
-      .join("\n");
-    attempt = await attemptOnce({ ...request, note }, deps);
-  }
+  const { result: attempt } = await generateWithChecks(request, deps);
 
   if (attempt.ok) {
     await moveTo(deps, version, "generation_succeeded", { document: attempt.story, failure: null });
@@ -75,7 +91,7 @@ export async function giveUpGeneration(job: Job, message: string, deps: Pick<Gen
   await moveTo(deps, read.value, "generation_failed", { failure });
 }
 
-async function attemptOnce(request: StoryRequest, deps: GenerateDeps): Promise<Attempt> {
+async function attemptOnce(request: StoryRequest, deps: Omit<GenerateDeps, "stories">): Promise<Attempt> {
   const generated = await deps.generator.generate(request);
   if (!generated.ok) return { ok: false, failure: fromPortFailure(generated.error) };
 
