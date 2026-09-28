@@ -27,4 +27,5 @@ npm run dev
 | `npm run check`            | Format check, lint (including layer boundaries), type-check, unit and contract tests |
 | `npm run test:integration` | Database and job tests against local Supabase                                        |
 | `npm run test:e2e`         | Browser end-to-end tests (Playwright)                                                |
+| `npm run test:live`        | Opt-in live checks against real AI providers (needs API keys; costs credits)         |
 | `npm run eval`             | Live story-generation evaluation                                                     |

@@ -17,8 +17,9 @@
     "test": "vitest run --project unit --project contract",
     "test:integration": "vitest run --project integration",
     "test:e2e": "playwright test",
-    "eval": "node --experimental-strip-types scripts/run-eval.ts",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm test"
+    "eval": "vitest run --project eval",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
+    "test:live": "vitest run --project live"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "0.128.0",
