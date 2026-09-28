@@ -1,3 +1,4 @@
+import type { Manifest } from "@/schemas/story/v1/manifest";
 import { AgeYearsSchema } from "@/schemas/profile";
 import { err, ok, type Result } from "@/domain/shared/result";
 import type { VersionState } from "@/domain/story/lifecycle";
@@ -110,6 +111,25 @@ export class SupabaseStoryRepository implements StoryRepository {
       document,
       failure: data.failure,
     });
+  }
+
+  async publishVersion(versionId: string, manifest: Manifest) {
+    const { data, error } = await this.db
+      .from("story_versions")
+      .update({
+        state: "published",
+        manifest: manifest as unknown as Json,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", versionId)
+      .select("story_id")
+      .single();
+    if (error) throw new Error(`Could not publish version: ${error.message}`);
+    const { error: storyError } = await this.db
+      .from("stories")
+      .update({ published_version_id: versionId, removed_at: null })
+      .eq("id", data.story_id);
+    if (storyError) throw new Error(`Could not point story at published version: ${storyError.message}`);
   }
 
   async getChildForVersion(versionId: string) {

@@ -1,6 +1,7 @@
 import type { Result } from "@/domain/shared/result";
 import type { VersionState } from "@/domain/story/lifecycle";
 import type { AgeYears } from "@/schemas/profile";
+import type { Manifest } from "@/schemas/story/v1/manifest";
 import type { Language, ShapeId, StoryDocument } from "@/schemas/story/v1/story";
 import type { ValidationFailure } from "./errors";
 
@@ -54,12 +55,37 @@ export interface StoryRepository {
     },
   ): Promise<{ versionId: string; versionNumber: number }>;
   getVersion(versionId: string): Promise<Result<VersionRecord, ValidationFailure | NotFound>>;
+  // Marks the version published with its manifest and points the story at it (plan R16).
+  publishVersion(versionId: string, manifest: Manifest): Promise<void>;
   // The child a version's story is for, or null for baseline stories that belong to no child.
   getChildForVersion(versionId: string): Promise<{ nickname: string; ageYears: AgeYears } | null>;
   updateVersion(
     versionId: string,
     changes: { state?: VersionState; document?: StoryDocument; failure?: unknown; inputs?: StoryInputs },
   ): Promise<void>;
+}
+
+export interface NarrationAsset {
+  slotKey: string;
+  source: "generated" | "uploaded";
+  status: "pending" | "ready" | "failed";
+  storagePath: string | null;
+  durationMs: number | null;
+  error: string | null;
+}
+
+export interface NarrationRepository {
+  // Adds a pending generated asset for each slot that has none yet.
+  createPending(versionId: string, slotKeys: string[]): Promise<void>;
+  list(versionId: string): Promise<NarrationAsset[]>;
+  markReady(
+    versionId: string,
+    slotKey: string,
+    audio: { source: "generated" | "uploaded"; storagePath: string; durationMs: number },
+  ): Promise<void>;
+  markFailed(versionId: string, slotKey: string, error: string): Promise<void>;
+  // Moves failed assets back to pending and returns their slots.
+  resetFailed(versionId: string): Promise<string[]>;
 }
 
 export type JobKind = "generate_version" | "narrate_clip";
