@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { hasCurrentConsent } from "@/application/onboarding";
 import { AI_PROVIDERS } from "@/infrastructure/providers";
 import { SupabaseProfileRepository } from "@/infrastructure/supabase/profile-repository";
@@ -17,5 +17,12 @@ export async function requireParent() {
 export async function requireConsentedParent() {
   const session = await requireParent();
   if (!(await hasCurrentConsent(session.parentId, AI_PROVIDERS, session.profiles))) redirect("/consent");
+  return session;
+}
+
+// The pilot operator, or a 404 for everyone else.
+export async function requireOperator() {
+  const session = await requireConsentedParent();
+  if (!(await session.profiles.isOperator(session.parentId))) notFound();
   return session;
 }

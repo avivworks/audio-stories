@@ -86,6 +86,30 @@ export class SupabaseStoryRepository implements StoryRepository {
     return data ? toSummary(data) : null;
   }
 
+  async listBaselines(options: { includeUnpublished: boolean }) {
+    let query = this.db.from("stories").select(SUMMARY_COLUMNS).eq("is_baseline", true);
+    if (!options.includeUnpublished) query = query.not("published_version_id", "is", null);
+    const { data, error } = await query.order("created_at", { ascending: false });
+    if (error) throw new Error(`Could not list baseline stories: ${error.message}`);
+    return data.map(toSummary).filter((summary): summary is StorySummary => summary !== null);
+  }
+
+  async addToLibrary(childProfileId: string, storyId: string) {
+    const { error } = await this.db
+      .from("library_entries")
+      .upsert({ child_profile_id: childProfileId, story_id: storyId }, { ignoreDuplicates: true });
+    if (error) throw new Error(`Could not add story to library: ${error.message}`);
+  }
+
+  async libraryStoryIds(childProfileId: string) {
+    const { data, error } = await this.db
+      .from("library_entries")
+      .select("story_id")
+      .eq("child_profile_id", childProfileId);
+    if (error) throw new Error(`Could not read library: ${error.message}`);
+    return data.map((row) => row.story_id);
+  }
+
   async setRemoved(storyId: string, removed: boolean) {
     const { error } = await this.db
       .from("stories")

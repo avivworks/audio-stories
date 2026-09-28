@@ -61,6 +61,13 @@ export type Database = {
             referencedRelation: "parents";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "child_profiles_parent_id_fkey";
+            columns: ["parent_id"];
+            isOneToOne: false;
+            referencedRelation: "pilot_family_cohorts";
+            referencedColumns: ["parent_id"];
+          },
         ];
       };
       consents: {
@@ -90,6 +97,13 @@ export type Database = {
             referencedRelation: "parents";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "consents_parent_id_fkey";
+            columns: ["parent_id"];
+            isOneToOne: false;
+            referencedRelation: "pilot_family_cohorts";
+            referencedColumns: ["parent_id"];
+          },
         ];
       };
       family_tags: {
@@ -115,6 +129,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "parents";
             referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "family_tags_parent_id_fkey";
+            columns: ["parent_id"];
+            isOneToOne: false;
+            referencedRelation: "pilot_family_cohorts";
+            referencedColumns: ["parent_id"];
           },
         ];
       };
@@ -307,6 +328,13 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
+            foreignKeyName: "pilot_events_parent_id_fkey";
+            columns: ["parent_id"];
+            isOneToOne: false;
+            referencedRelation: "pilot_family_cohorts";
+            referencedColumns: ["parent_id"];
+          },
+          {
             foreignKeyName: "pilot_events_story_id_fkey";
             columns: ["story_id"];
             isOneToOne: false;
@@ -364,6 +392,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "parents";
             referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "stories_parent_id_fkey";
+            columns: ["parent_id"];
+            isOneToOne: false;
+            referencedRelation: "pilot_family_cohorts";
+            referencedColumns: ["parent_id"];
           },
           {
             foreignKeyName: "stories_published_version_fk";
@@ -429,10 +464,36 @@ export type Database = {
       };
     };
     Views: {
-      [_ in never]: never;
+      pilot_family_cohorts: {
+        Row: {
+          cohort: string | null;
+          existing_device_user: boolean | null;
+          parent_id: string | null;
+        };
+        Insert: {
+          cohort?: never;
+          existing_device_user?: never;
+          parent_id?: string | null;
+        };
+        Update: {
+          cohort?: never;
+          existing_device_user?: never;
+          parent_id?: string | null;
+        };
+        Relationships: [];
+      };
+      pilot_metrics: {
+        Row: {
+          cohort: string | null;
+          existing_device_user: boolean | null;
+          metric: string | null;
+          question: string | null;
+          value: number | null;
+        };
+        Relationships: [];
+      };
     };
     Functions: {
-      can_read_story: { Args: { target: string }; Returns: boolean };
       can_read_version: { Args: { target: string }; Returns: boolean };
       claim_job: {
         Args: { lease_seconds?: number };
@@ -458,6 +519,7 @@ export type Database = {
       };
       is_operator: { Args: never; Returns: boolean };
       owns_story: { Args: { target: string }; Returns: boolean };
+      trigger_job_sweep: { Args: never; Returns: undefined };
     };
     Enums: {
       [_ in never]: never;

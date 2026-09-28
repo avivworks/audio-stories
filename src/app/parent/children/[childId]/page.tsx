@@ -5,14 +5,17 @@ import { NewStoryForm } from "@/ui/parent/new-story-form";
 import { StateBadge } from "@/ui/shared/state-badge";
 import { strings } from "@/ui/strings/en";
 import { requireConsentedParent } from "../../../_server/session";
-import { createStoryAction } from "./actions";
+import { addBaselineAction, createStoryAction } from "./actions";
 
 export default async function ChildPage({ params }: { params: Promise<{ childId: string }> }) {
   const { childId } = await params;
   const { db, profiles } = await requireConsentedParent();
   const child = await profiles.getChild(childId);
   if (!child) notFound();
-  const stories = (await new SupabaseStoryRepository(db).listForChild(childId)).filter((s) => !s.removedAt);
+  const repo = new SupabaseStoryRepository(db);
+  const stories = (await repo.listForChild(childId)).filter((s) => !s.removedAt);
+  const baselines = await repo.listBaselines({ includeUnpublished: false });
+  const inLibrary = new Set(await repo.libraryStoryIds(childId));
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-6">
@@ -49,6 +52,30 @@ export default async function ChildPage({ params }: { params: Promise<{ childId:
           ))}
         </ul>
       </section>
+      {baselines.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-lg font-medium">{strings.baselineShelf.title}</h2>
+          <p className="text-sm text-gray-600">{strings.baselineShelf.intro}</p>
+          <ul className="flex flex-col gap-2">
+            {baselines.map((story) => (
+              <li key={story.storyId} className="flex items-center justify-between gap-2 rounded border p-3">
+                <span dir={story.latest.language === "he" ? "rtl" : "ltr"}>
+                  {story.latest.title ?? strings.child.untitled} · {strings.languages[story.latest.language]}
+                </span>
+                {inLibrary.has(story.storyId) ? (
+                  <span className="text-sm text-green-800">{strings.baselineShelf.added}</span>
+                ) : (
+                  <form action={addBaselineAction}>
+                    <input type="hidden" name="childProfileId" value={child.id} />
+                    <input type="hidden" name="storyId" value={story.storyId} />
+                    <button className="rounded border px-3 py-1 text-sm">{strings.baselineShelf.add}</button>
+                  </form>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <NewStoryForm
         childProfileId={child.id}
         defaultPreferences={child.preferences}

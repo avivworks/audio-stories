@@ -10,17 +10,20 @@ export function NewStoryForm({
   childProfileId,
   defaultPreferences,
   action,
+  title,
 }: {
-  childProfileId: string;
+  // Omitted for baseline stories, which belong to no child.
+  childProfileId?: string;
   defaultPreferences: string;
   action: Action;
+  title?: string;
 }) {
   const [state, submit, pending] = useActionState(action, { errors: [] });
   const t = strings.child;
   return (
     <form action={submit} className="flex flex-col gap-4 rounded border p-4">
-      <h2 className="text-lg font-medium">{t.newStory}</h2>
-      <input type="hidden" name="childProfileId" value={childProfileId} />
+      <h2 className="text-lg font-medium">{title ?? t.newStory}</h2>
+      {childProfileId && <input type="hidden" name="childProfileId" value={childProfileId} />}
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1">{t.shape}</legend>
         {SHAPE_IDS.map((shape, index) => (

@@ -50,3 +50,12 @@ export async function addChildAndOpen(page: import("@playwright/test").Page, nic
   await page.getByRole("link", { name: new RegExp(nickname) }).click();
   await page.waitForURL(/\/parent\/children\//);
 }
+
+// Marks an already-invited parent as the pilot operator.
+export async function makeOperator(email: string) {
+  const { data } = await admin.auth.admin.listUsers({ perPage: 1000 });
+  const user = data.users.find((u) => u.email === email);
+  if (!user) throw new Error(`No user ${email}`);
+  const { error } = await admin.from("parents").update({ is_operator: true }).eq("id", user.id);
+  if (error) throw error;
+}

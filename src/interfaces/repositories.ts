@@ -61,6 +61,11 @@ export interface StoryRepository {
   // Stories of one child profile, newest first, each with its latest version.
   listForChild(childProfileId: string): Promise<StorySummary[]>;
   getStory(storyId: string): Promise<StorySummary | null>;
+  // Baseline stories (operator-owned, non-personalized); published only unless told otherwise.
+  listBaselines(options: { includeUnpublished: boolean }): Promise<StorySummary[]>;
+  // Links a published baseline story into a child's library (plan R34).
+  addToLibrary(childProfileId: string, storyId: string): Promise<void>;
+  libraryStoryIds(childProfileId: string): Promise<string[]>;
   // Hides a story from the child's library (R17) or shows it again.
   setRemoved(storyId: string, removed: boolean): Promise<void>;
   // Creates a story and its first version in `generating`.

@@ -2,7 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { createStory } from "@/application/story-service";
+import { revalidatePath } from "next/cache";
+import { addBaselineToLibrary, createStory } from "@/application/story-service";
 import { LanguageSchema, ShapeIdSchema } from "@/schemas/story/v1/story";
 import { requireConsentedParent } from "../../../_server/session";
 import { parentServices } from "../../../_server/services";
@@ -33,4 +34,12 @@ export async function createStoryAction(_prev: NewStoryState, form: FormData): P
     await parentServices(db),
   );
   redirect(`/parent/stories/${storyId}`);
+}
+
+export async function addBaselineAction(form: FormData) {
+  const { db, profiles } = await requireConsentedParent();
+  const childProfileId = String(form.get("childProfileId") ?? "");
+  if (!(await profiles.getChild(childProfileId))) return;
+  await addBaselineToLibrary(childProfileId, String(form.get("storyId") ?? ""), await parentServices(db));
+  revalidatePath(`/parent/children/${childProfileId}`);
 }

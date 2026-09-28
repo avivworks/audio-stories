@@ -14,8 +14,8 @@ import {
 } from "@/application/story-service";
 import { mp3DurationMs } from "@/infrastructure/tts/mp3";
 import { strings } from "@/ui/strings/en";
-import { requireConsentedParent } from "../../../_server/session";
-import { parentServices } from "../../../_server/services";
+import { requireConsentedParent } from "../_server/session";
+import { parentServices } from "../_server/services";
 
 export type ActionState = { ok?: boolean; message?: string; errors?: string[] };
 

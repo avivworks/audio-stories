@@ -28,6 +28,32 @@ export const strings = {
     signOut: "Sign out",
     back: "Back",
   },
+  operator: {
+    title: "Pilot operator",
+    baselines: "Baseline stories",
+    baselinesIntro:
+      "Non-personalized stories every parent can add to their child's library. Write them with the form below, then edit any part by hand before approving.",
+    noEnglishBaseline:
+      "There is no published English baseline story yet. Publish one before inviting families (plan R35).",
+    newBaseline: "New baseline story",
+    families: "Families",
+    familiesIntro: "Tags are optional and never required to join the pilot.",
+    metrics: "Metrics",
+    metricsIntro: "Each pilot question separately, by language cohort and device-owner tag.",
+    exportEvents: "Download events (CSV)",
+    exportMetrics: "Download metrics (CSV)",
+    tags: {
+      existing_device_user: "Already uses Yoto, Tonies or similar",
+      cohort_english: "English-speaking cohort",
+      cohort_hebrew: "Hebrew-speaking cohort",
+    },
+  },
+  baselineShelf: {
+    title: "Ready-made stories",
+    intro: "Stories written by the pilot team, not personalized. Add any you like.",
+    add: "Add to library",
+    added: "In library",
+  },
   shapes: {
     linear: { name: "Simple story", description: "A short story with no choices." },
     shape1: { name: "One choice", description: "Your child picks one of two endings." },

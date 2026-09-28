@@ -43,6 +43,33 @@ export async function createStory(
   return created;
 }
 
+// A non-personalized baseline story, owned by the operator and written for a generic listener
+// (plan R34). It goes through the same review, approval and narration as any story.
+export async function createBaselineStory(
+  request: { operatorId: string; shape: ShapeId; language: Language; inputs: StoryInputs },
+  deps: StoryServiceDeps,
+): Promise<{ storyId: string; versionId: string }> {
+  const created = await deps.stories.createStory({
+    parentId: request.operatorId,
+    childProfileId: null,
+    isBaseline: true,
+    shape: request.shape,
+    language: request.language,
+    inputs: request.inputs,
+  });
+  await deps.queue.enqueue({ kind: "generate_version", versionId: created.versionId });
+  deps.wakeRunner();
+  return created;
+}
+
+export async function addBaselineToLibrary(childProfileId: string, storyId: string, deps: StoryServiceDeps) {
+  const story = await deps.stories.getStory(storyId);
+  if (!story?.isBaseline || !story.publishedVersionId) return err(business("not_found", "Story not found"));
+  await deps.stories.addToLibrary(childProfileId, storyId);
+  await deps.events.record({ type: "baseline_added", childProfileId, storyId });
+  return ok({ storyId });
+}
+
 // Regenerates the whole story with the parent's note (plan R13). A draft is regenerated in place;
 // an approved or published story gets a new version while the published one stays live (R14, R16).
 export async function regenerate(versionId: string, note: string, deps: StoryServiceDeps) {
