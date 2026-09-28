@@ -38,3 +38,7 @@ Added by the plan:
 
 - Haredi and Arab community segments.
 - Balanced recruitment quotas for existing Yoto or Tonies owners (owners are tagged when found, never required).
+
+## Known limitations
+
+See `docs/RUNBOOK.md` → Known limitations.

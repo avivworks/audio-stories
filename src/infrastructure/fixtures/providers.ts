@@ -124,7 +124,15 @@ export function fixtureStory(request: StoryRequest): StoryDocument {
 
 export const fixtureGenerator: StoryGenerator = {
   async generate(request) {
-    // "[fail]" in the world lets tests exercise a failed generation.
+    // Markers in the world let end-to-end tests exercise failures:
+    // "[malformed]" → output that fails the story schema; "[fail]" → a provider refusal.
+    if (request.world.includes("[malformed]")) {
+      return err({
+        kind: "validation",
+        message: "The story did not match the requested structure",
+        details: ["segments.opening: missing"],
+      });
+    }
     if (request.world.includes("[fail]")) {
       return err({
         kind: "provider",
@@ -133,7 +141,13 @@ export const fixtureGenerator: StoryGenerator = {
         message: "Fixture generation failure",
       });
     }
-    return ok(fixtureStory(request));
+    const story = fixtureStory(request);
+    // "[tts-fail]" puts a marker in the opening that the fixture narrator refuses to speak.
+    if (request.world.includes("[tts-fail]")) {
+      const key = story.segments.opening ? "opening" : "part1";
+      story.segments[key] = { text: `${story.segments[key]!.text} [tts-fail]` };
+    }
+    return ok(story);
   },
 };
 
@@ -155,6 +169,14 @@ export function silentMp3(frames: number): Uint8Array {
 
 export const fixtureSynthesizer: NarrationSynthesizer = {
   async synthesize(text) {
+    if (text.includes("[tts-fail]")) {
+      return err({
+        kind: "provider",
+        code: "rejected",
+        retryable: false,
+        message: "Fixture narration failure",
+      });
+    }
     const frames = Math.max(10, text.split(/\s+/).length);
     return ok({
       audio: silentMp3(frames),

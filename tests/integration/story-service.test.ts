@@ -180,6 +180,20 @@ describe("story service (acting as the parent)", () => {
     expect(result).toMatchObject({ ok: false, error: { code: "illegal_transition" } });
   });
 
+  it("refuses to approve a published version and changes nothing (illegal transition)", async () => {
+    const { versionId } = await inReview();
+    await serviceDb.from("story_versions").update({ state: "published" }).eq("id", versionId);
+    const result = await approve(versionId, null, deps);
+    expect(result).toMatchObject({ ok: false, error: { kind: "business", code: "illegal_transition" } });
+    expect((await version(versionId)).state).toBe("published");
+    const { count } = await serviceDb
+      .from("jobs")
+      .select("*", { count: "exact", head: true })
+      .eq("version_id", versionId)
+      .eq("kind", "narrate_clip");
+    expect(count).toBe(0);
+  });
+
   it("regenerates a draft in place with the parent's note", async () => {
     const { versionId } = await inReview();
     await regenerate(versionId, "Make the ending funnier", deps);

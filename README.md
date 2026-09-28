@@ -12,20 +12,34 @@ Start here:
 
 ## Setup
 
-Requires Node 22 or later. Local database tests also need Docker (for `supabase start`).
+Requires Node 22 or later and a Docker engine (OrbStack, Docker Desktop or Colima) for local Supabase.
 
 ```bash
 npm install
-cp .env.example .env.local
-npm run dev
+supabase start
 ```
+
+Copy `.env.example` to `.env.local` and fill the Supabase values from `supabase status`. Then run the app with canned stories and silent audio (no AI keys needed):
+
+```bash
+AI_PROVIDERS=fixture npm run dev
+```
+
+Invite yourself (emails arrive in Mailpit at http://127.0.0.1:54324):
+
+```bash
+node --env-file=.env.local --experimental-strip-types scripts/invite-parent.ts you@example.com --operator
+```
+
+Operating and deploying the pilot: `docs/RUNBOOK.md`.
 
 ## Commands
 
-| Command                    | What it does                                                                         |
-| -------------------------- | ------------------------------------------------------------------------------------ |
-| `npm run check`            | Format check, lint (including layer boundaries), type-check, unit and contract tests |
-| `npm run test:integration` | Database and job tests against local Supabase                                        |
-| `npm run test:e2e`         | Browser end-to-end tests (Playwright)                                                |
-| `npm run test:live`        | Opt-in live checks against real AI providers (needs API keys; costs credits)         |
-| `npm run eval`             | Live story-generation evaluation                                                     |
+| Command                      | What it does                                                                         |
+| ---------------------------- | ------------------------------------------------------------------------------------ |
+| `npm run check`              | Format check, lint (including layer boundaries), type-check, unit and contract tests |
+| `npm run test:integration`   | Database and job tests against local Supabase                                        |
+| `npm run test:e2e`           | Browser end-to-end tests (Playwright)                                                |
+| `npm run test:live`          | Opt-in live checks against real AI providers (needs API keys; costs credits)         |
+| `npm run benchmark:generate` | Render the narration benchmark clips (needs TTS keys; costs credits)                 |
+| `npm run eval`               | Live story-generation evaluation                                                     |

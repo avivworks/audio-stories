@@ -41,6 +41,13 @@ Domain, schemas, application and interfaces must not import Next.js, React, Supa
 - **Audio:** streamed online from private storage at unchanging per-version paths, with a manifest written at publish so a future offline device can download stories without a migration.
 - **Pilot events:** an append-only table with structural references only (no story text); metrics are SQL views.
 
+## Supporting pieces
+
+- **Sessions:** `src/proxy.ts` (Next.js 16's replacement for middleware) refreshes the Supabase session and sends signed-out visitors to sign-in. Sign-in and invite emails link to `/auth/confirm` with a one-time token hash verified server-side.
+- **Operator:** pages under `/operator` (baseline stories, family tags, metrics, narration benchmark) are gated by the `is_operator` flag.
+- **Fixture providers:** `AI_PROVIDERS=fixture` swaps the LLM, reviewer and TTS for canned stories and silent audio, for local demos and end-to-end tests. It is refused in Vercel production.
+- **Evaluation and benchmark:** `npm run eval` runs the production generation pipeline (`generateWithChecks`) on `evaluation/cases/`; `npm run benchmark:generate` renders `evaluation/benchmark/scripts/` with candidate voices.
+
 ## Repository layout
 
 ```text
