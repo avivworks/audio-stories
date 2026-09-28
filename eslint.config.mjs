@@ -16,7 +16,7 @@ const outerLayers = [
   { group: ["@/app/*"], message: "Inner layers must not import routes." },
 ];
 
-export default [
+const config = [
   { ignores: [".next/**", "node_modules/**", "playwright-report/**", "test-results/**", "next-env.d.ts"] },
   ...nextConfig,
   ...nextTypescript,
@@ -48,3 +48,5 @@ export default [
     },
   },
 ];
+
+export default config;

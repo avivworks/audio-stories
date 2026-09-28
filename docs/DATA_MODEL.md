@@ -1,6 +1,6 @@
 # Data Model
 
-The executable contract is the Zod schema in `src/schemas/story/v1/`. This file explains it.
+The executable contract is the Zod schema in `src/schemas/story/v1/` plus the rules in `src/domain/story/`. Valid example documents for every shape are in `tests/unit/story/fixtures/stories.ts`; invalid variants are built from them in `tests/unit/story/rules.test.ts`.
 
 ## Story version document (schema v1)
 
@@ -28,7 +28,7 @@ Playback order: upfront pick prompts first (before any narration of the story), 
 
 - Exactly the shape's slots and prompts, no more and no fewer.
 - Every prompt has exactly 2 options, each with a known icon key.
-- Each segment stays within the word budget for its slot and language.
+- Every path, counting its segments and prompts, fits the 3–6 minute target at the language's narration pace (English 110, Hebrew 90 words per minute). This is checked per path rather than per slot, because the requirement is about path length (plan R10, KTD12).
 - Shared segments (`opening`, `middle`, endings) mention no pick option label; a pick-bound scene mentions only its own pick's label.
 
 ## Entities
