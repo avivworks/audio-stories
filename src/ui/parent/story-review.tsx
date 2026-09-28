@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { enumerateSelections, playSteps, SHAPES, type Selection } from "@/application/story-view";
 import type { StoryDocument } from "@/schemas/story/v1/story";
 import { ChoiceIcon } from "@/ui/shared/choice-icon";
+import { HiddenFields } from "@/ui/shared/hidden-fields";
 import { strings } from "@/ui/strings/en";
 
 type ActionState = { ok?: boolean; message?: string; errors?: string[] };
@@ -34,23 +35,12 @@ function Messages({ state }: { state: ActionState }) {
   );
 }
 
-function Hidden({ ids }: { ids: Record<string, string> }) {
-  return (
-    <>
-      {Object.entries(ids).map(([name, value]) => (
-        <input key={name} type="hidden" name={name} value={value} />
-      ))}
-    </>
-  );
-}
-
 function EditableText({
   kind,
   slotKey,
   text,
   ids,
   action,
-  editable,
   dir,
 }: {
   kind: "segment" | "prompt";
@@ -58,7 +48,6 @@ function EditableText({
   text: string;
   ids: Record<string, string>;
   action: Action;
-  editable: boolean;
   dir: "rtl" | "ltr";
 }) {
   const [editing, setEditing] = useState(false);
@@ -73,17 +62,15 @@ function EditableText({
         <p dir={dir} className="whitespace-pre-wrap">
           {text}
         </p>
-        {editable && (
-          <button type="button" onClick={() => setEditing(true)} className="self-start text-sm underline">
-            {t.edit}
-          </button>
-        )}
+        <button type="button" onClick={() => setEditing(true)} className="self-start text-sm underline">
+          {t.edit}
+        </button>
       </div>
     );
   }
   return (
     <form action={submit} className="flex flex-col gap-2">
-      <Hidden ids={{ ...ids, kind, key: slotKey }} />
+      <HiddenFields ids={{ ...ids, kind, key: slotKey }} />
       <textarea name="text" defaultValue={text} dir={dir} rows={6} className="rounded border px-3 py-2" />
       <div className="flex gap-2">
         <button disabled={pending} className="rounded bg-indigo-600 px-3 py-1 text-white disabled:opacity-50">
@@ -137,7 +124,6 @@ export function StoryReview({
       text={document.segments[key]!.text}
       ids={ids}
       action={actions.editSlot}
-      editable
       dir={dir}
     />
   );
@@ -152,7 +138,6 @@ export function StoryReview({
         text={document.prompts[key]!.text}
         ids={ids}
         action={actions.editSlot}
-        editable
         dir={dir}
       />
       <PromptView prompt={document.prompts[key]!} dir={dir} />
@@ -215,7 +200,7 @@ export function StoryReview({
       <PathPreview document={document} />
 
       <form action={regenerateSubmit} className="flex flex-col gap-2 rounded border p-3">
-        <Hidden ids={ids} />
+        <HiddenFields ids={ids} />
         <label className="flex flex-col gap-1">
           <span>{t.regenerateNote}</span>
           <textarea name="note" rows={2} maxLength={1000} className="rounded border px-3 py-2" />
@@ -230,7 +215,7 @@ export function StoryReview({
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap gap-2">
             <form action={approveSubmit}>
-              <Hidden ids={{ ...ids, reviewStartedAt: String(reviewStartedAt) }} />
+              <HiddenFields ids={{ ...ids, reviewStartedAt: String(reviewStartedAt) }} />
               <button
                 disabled={approving}
                 className="rounded bg-green-600 px-4 py-2 font-medium text-white disabled:opacity-50"
@@ -239,11 +224,11 @@ export function StoryReview({
               </button>
             </form>
             <form action={quickSubmit}>
-              <Hidden ids={ids} />
+              <HiddenFields ids={ids} />
               <button className="rounded border px-4 py-2">{t.quickApprove}</button>
             </form>
             <form action={discardSubmit}>
-              <Hidden ids={ids} />
+              <HiddenFields ids={ids} />
               <button className="rounded border px-4 py-2 text-red-700">{t.discard}</button>
             </form>
           </div>

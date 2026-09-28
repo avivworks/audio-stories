@@ -21,6 +21,10 @@ export interface NarrationDeps {
   synthesizer: NarrationSynthesizer;
 }
 
+// A version still being narrated: running, or with some clips failed and waiting for a fix.
+const isBeingNarrated = (state: VersionRecord["state"]) =>
+  state === "narrating" || state === "narration_failed";
+
 // Every narrated slot of a document: its segments, then its prompts.
 export function narratedSlots(
   document: StoryDocument,
@@ -49,7 +53,7 @@ export async function startNarration(versionId: string, deps: NarrationDeps): Pr
 export async function narrateClip(job: Job, deps: NarrationDeps): Promise<void> {
   const version = await readVersion(job.versionId, deps);
   // Other clips keep going after one fails, so the parent only has to fix the failed one (AE2).
-  if (!["narrating", "narration_failed"].includes(version.state) || !version.document || !job.slotKey) return;
+  if (!isBeingNarrated(version.state) || !version.document || !job.slotKey) return;
   const assets = await deps.narration.list(version.id);
   // An uploaded recording (or an earlier run) may already cover this slot.
   if (assets.find((asset) => asset.slotKey === job.slotKey)?.status === "ready") {
@@ -78,7 +82,7 @@ export async function narrateClip(job: Job, deps: NarrationDeps): Promise<void> 
 // Called when a retryable narration failure runs out of attempts.
 export async function giveUpNarration(job: Job, message: string, deps: NarrationDeps): Promise<void> {
   const version = await readVersion(job.versionId, deps);
-  if (!["narrating", "narration_failed"].includes(version.state) || !job.slotKey) return;
+  if (!isBeingNarrated(version.state) || !job.slotKey) return;
   await failSlot(version, job.slotKey, message, deps);
 }
 
@@ -90,7 +94,7 @@ export async function uploadRecording(
   deps: NarrationDeps,
 ): Promise<void> {
   const version = await readVersion(versionId, deps);
-  if (!["narrating", "narration_failed"].includes(version.state) || !version.document) {
+  if (!isBeingNarrated(version.state) || !version.document) {
     throw new Error(`Recordings can only be added to a version being narrated (it is ${version.state})`);
   }
   if (!narratedSlots(version.document).some((slot) => slot.key === slotKey)) {

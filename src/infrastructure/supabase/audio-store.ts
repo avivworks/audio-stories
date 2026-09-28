@@ -19,4 +19,18 @@ export class SupabaseAudioStore implements AudioStore {
     if (error) throw new Error(`Could not sign ${path}: ${error.message}`);
     return data.signedUrl;
   }
+
+  async signedUrls(paths: string[], expiresInSeconds: number) {
+    if (paths.length === 0) return {};
+    const { data, error } = await this.db.storage.from(BUCKET).createSignedUrls(paths, expiresInSeconds);
+    if (error) throw new Error(`Could not sign audio: ${error.message}`);
+    const urls: Record<string, string> = {};
+    for (const entry of data) {
+      if (entry.error || !entry.path || !entry.signedUrl) {
+        throw new Error(`Could not sign ${entry.path ?? "audio"}: ${entry.error}`);
+      }
+      urls[entry.path] = entry.signedUrl;
+    }
+    return urls;
+  }
 }

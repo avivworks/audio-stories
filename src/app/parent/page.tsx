@@ -6,8 +6,10 @@ import { AddChildForm } from "./add-child-form";
 
 export default async function ParentHome() {
   const { parentId, profiles } = await requireConsentedParent();
-  const children = await profiles.listChildren(parentId);
-  const operator = await profiles.isOperator(parentId);
+  const [children, operator] = await Promise.all([
+    profiles.listChildren(parentId),
+    profiles.isOperator(parentId),
+  ]);
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-6">
       <header className="flex items-center justify-between">

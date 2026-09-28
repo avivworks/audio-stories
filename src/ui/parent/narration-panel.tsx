@@ -1,7 +1,9 @@
 "use client";
 
 import { useActionState } from "react";
+import { HiddenFields } from "@/ui/shared/hidden-fields";
 import { strings } from "@/ui/strings/en";
+import { SimpleAction } from "./simple-action";
 
 type ActionState = { ok?: boolean; errors?: string[] };
 type Action = (prev: ActionState, form: FormData) => Promise<ActionState>;
@@ -27,9 +29,7 @@ function UploadForm({
   const [state, submit, pending] = useActionState(action, {});
   return (
     <form action={submit} className="flex flex-wrap items-center gap-2">
-      {Object.entries({ ...ids, key: slotKey }).map(([name, value]) => (
-        <input key={name} type="hidden" name={name} value={value} />
-      ))}
+      <HiddenFields ids={{ ...ids, key: slotKey }} />
       <input
         type="file"
         name="recording"
@@ -62,7 +62,6 @@ export function NarrationPanel({
   actions: { upload: Action; retry: Action };
 }) {
   const ids = { storyId, versionId };
-  const [retryState, retrySubmit, retrying] = useActionState(actions.retry, {});
   return (
     <div className="flex flex-col gap-3">
       <p>{failed ? strings.story.narrationFailed : strings.story.narrating}</p>
@@ -84,21 +83,7 @@ export function NarrationPanel({
           </li>
         ))}
       </ul>
-      {failed && (
-        <form action={retrySubmit}>
-          {Object.entries(ids).map(([name, value]) => (
-            <input key={name} type="hidden" name={name} value={value} />
-          ))}
-          <button disabled={retrying} className="rounded border px-3 py-2 disabled:opacity-50">
-            {strings.story.retryNarration}
-          </button>
-          {retryState.errors?.map((error) => (
-            <p key={error} className="text-sm text-red-700">
-              {error}
-            </p>
-          ))}
-        </form>
-      )}
+      {failed && <SimpleAction action={actions.retry} ids={ids} label={strings.story.retryNarration} />}
     </div>
   );
 }

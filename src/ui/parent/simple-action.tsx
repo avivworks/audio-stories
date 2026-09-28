@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { HiddenFields } from "@/ui/shared/hidden-fields";
 
 type Action = (prev: { errors?: string[] }, form: FormData) => Promise<{ errors?: string[] }>;
 
@@ -19,9 +20,7 @@ export function SimpleAction({
   const [state, submit, pending] = useActionState(action, {});
   return (
     <form action={submit} className="flex flex-col gap-1">
-      {Object.entries(ids).map(([name, value]) => (
-        <input key={name} type="hidden" name={name} value={value} />
-      ))}
+      <HiddenFields ids={ids} />
       <button
         disabled={pending}
         className={`self-start rounded border px-3 py-2 disabled:opacity-50 ${tone === "danger" ? "text-red-700" : ""}`}

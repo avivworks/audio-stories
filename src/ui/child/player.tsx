@@ -21,7 +21,7 @@ async function startClip(element: HTMLAudioElement, url: string): Promise<boolea
   }
 }
 
-type Record = (event: {
+type RecordEvent = (event: {
   type: string;
   properties?: { [key: string]: string | number | boolean | null };
 }) => void;
@@ -33,7 +33,7 @@ export function Player({
   onDone,
 }: {
   story: PlayableStory;
-  record: Record;
+  record: RecordEvent;
   onAudioExpired: () => Promise<PlayableStory | null>;
   onDone: () => void;
 }) {

@@ -10,12 +10,17 @@ import { addBaselineAction, createStoryAction } from "./actions";
 export default async function ChildPage({ params }: { params: Promise<{ childId: string }> }) {
   const { childId } = await params;
   const { db, profiles } = await requireConsentedParent();
-  const child = await profiles.getChild(childId);
-  if (!child) notFound();
   const repo = new SupabaseStoryRepository(db);
-  const stories = (await repo.listForChild(childId)).filter((s) => !s.removedAt);
-  const baselines = await repo.listBaselines({ includeUnpublished: false });
-  const inLibrary = new Set(await repo.libraryStoryIds(childId));
+  // Independent reads; row-level security scopes each one to this parent.
+  const [child, allStories, baselines, libraryIds] = await Promise.all([
+    profiles.getChild(childId),
+    repo.listForChild(childId),
+    repo.listBaselines({ includeUnpublished: false }),
+    repo.libraryStoryIds(childId),
+  ]);
+  if (!child) notFound();
+  const stories = allStories.filter((s) => !s.removedAt);
+  const inLibrary = new Set(libraryIds);
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-6">

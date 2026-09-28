@@ -18,19 +18,16 @@ export async function childLibrary(
   deps: { library: ChildLibraryReader; audio: AudioStore },
 ): Promise<PlayableStory[]> {
   const stories = await deps.library.listPublished(childProfileId);
-  return Promise.all(
-    stories.map(async (story) => ({
-      storyId: story.storyId,
-      versionId: story.versionId,
-      isBaseline: story.isBaseline,
-      document: story.document,
-      audio: Object.fromEntries(
-        await Promise.all(
-          story.manifest.slots.map(
-            async (slot) => [slot.key, await deps.audio.signedUrl(slot.path, URL_LIFETIME_SECONDS)] as const,
-          ),
-        ),
-      ),
-    })),
+  // One signing request for every clip in the library.
+  const urls = await deps.audio.signedUrls(
+    stories.flatMap((story) => story.manifest.slots.map((slot) => slot.path)),
+    URL_LIFETIME_SECONDS,
   );
+  return stories.map((story) => ({
+    storyId: story.storyId,
+    versionId: story.versionId,
+    isBaseline: story.isBaseline,
+    document: story.document,
+    audio: Object.fromEntries(story.manifest.slots.map((slot) => [slot.key, urls[slot.path]!])),
+  }));
 }
