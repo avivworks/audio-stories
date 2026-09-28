@@ -40,7 +40,29 @@ export interface NewStory {
   inputs: StoryInputs;
 }
 
+export interface StorySummary {
+  storyId: string;
+  childProfileId: string | null;
+  isBaseline: boolean;
+  publishedVersionId: string | null;
+  removedAt: string | null;
+  createdAt: string;
+  latest: {
+    versionId: string;
+    versionNumber: number;
+    state: VersionState;
+    shape: ShapeId;
+    language: Language;
+    title: string | null;
+  };
+}
+
 export interface StoryRepository {
+  // Stories of one child profile, newest first, each with its latest version.
+  listForChild(childProfileId: string): Promise<StorySummary[]>;
+  getStory(storyId: string): Promise<StorySummary | null>;
+  // Hides a story from the child's library (R17) or shows it again.
+  setRemoved(storyId: string, removed: boolean): Promise<void>;
   // Creates a story and its first version in `generating`.
   createStory(story: NewStory): Promise<{ storyId: string; versionId: string }>;
   // Adds the next version of a story, starting in `state`.

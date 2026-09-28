@@ -8,6 +8,7 @@ import type {
   NotFound,
   StoryInputs,
   StoryRepository,
+  StorySummary,
   VersionRecord,
 } from "@/interfaces/repositories";
 import {
@@ -19,9 +20,79 @@ import {
 import type { Json } from "./database.types";
 import type { Db } from "./client";
 
+const SUMMARY_COLUMNS =
+  "id, child_profile_id, is_baseline, published_version_id, removed_at, created_at, story_versions!story_versions_story_id_fkey(id, version_number, state, shape, language, document)";
+
+interface SummaryRow {
+  id: string;
+  child_profile_id: string | null;
+  is_baseline: boolean;
+  published_version_id: string | null;
+  removed_at: string | null;
+  created_at: string;
+  story_versions: {
+    id: string;
+    version_number: number;
+    state: string;
+    shape: string;
+    language: string;
+    document: Json | null;
+  }[];
+}
+
+function toSummary(row: SummaryRow): StorySummary | null {
+  const latest = [...row.story_versions].sort((a, b) => b.version_number - a.version_number)[0];
+  if (!latest) return null;
+  const title = (latest.document as { title?: unknown } | null)?.title;
+  return {
+    storyId: row.id,
+    childProfileId: row.child_profile_id,
+    isBaseline: row.is_baseline,
+    publishedVersionId: row.published_version_id,
+    removedAt: row.removed_at,
+    createdAt: row.created_at,
+    latest: {
+      versionId: latest.id,
+      versionNumber: latest.version_number,
+      state: latest.state as VersionState,
+      shape: latest.shape as ShapeId,
+      language: latest.language as Language,
+      title: typeof title === "string" ? title : null,
+    },
+  };
+}
+
 // Works with either a parent's session client (row-level security applies) or the service client.
 export class SupabaseStoryRepository implements StoryRepository {
   constructor(private readonly db: Db) {}
+
+  async listForChild(childProfileId: string) {
+    const { data, error } = await this.db
+      .from("stories")
+      .select(SUMMARY_COLUMNS)
+      .eq("child_profile_id", childProfileId)
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(`Could not list stories: ${error.message}`);
+    return data.map(toSummary).filter((summary): summary is StorySummary => summary !== null);
+  }
+
+  async getStory(storyId: string) {
+    const { data, error } = await this.db
+      .from("stories")
+      .select(SUMMARY_COLUMNS)
+      .eq("id", storyId)
+      .maybeSingle();
+    if (error) throw new Error(`Could not read story: ${error.message}`);
+    return data ? toSummary(data) : null;
+  }
+
+  async setRemoved(storyId: string, removed: boolean) {
+    const { error } = await this.db
+      .from("stories")
+      .update({ removed_at: removed ? new Date().toISOString() : null })
+      .eq("id", storyId);
+    if (error) throw new Error(`Could not update story: ${error.message}`);
+  }
 
   async createStory(story: NewStory) {
     const { data, error } = await this.db

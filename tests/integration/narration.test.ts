@@ -216,7 +216,8 @@ describe("narration", () => {
     await drain(deps(synthesizer({ ending2: "retryable" })));
     expect(await publishedPointer(first.storyId)).toBe(first.versionId);
 
-    await db.from("jobs").update({ run_after: new Date().toISOString() }).eq("version_id", second.versionId);
+    // A past timestamp, so host-vs-database clock skew cannot keep the job "not yet due".
+    await db.from("jobs").update({ run_after: "2000-01-01T00:00:00Z" }).eq("version_id", second.versionId);
     await drain(d);
     expect(await publishedPointer(first.storyId)).toBe(second.versionId);
   });

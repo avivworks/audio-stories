@@ -7,9 +7,11 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "phone", use: { ...devices["iPhone 15"] } },
   ],
+  // Fixture AI providers: canned stories and silent audio, so no API keys or credits are needed.
   webServer: {
     command: "npm run dev",
     url: "http://localhost:3000",
     reuseExistingServer: true,
+    env: { AI_PROVIDERS: "fixture" },
   },
 });

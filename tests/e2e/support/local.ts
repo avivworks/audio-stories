@@ -31,3 +31,22 @@ export async function latestAuthLink(to: string): Promise<string> {
   }
   throw new Error(`No auth email arrived for ${to}`);
 }
+
+// Invites a new parent, signs them in through the emailed link and accepts consent.
+export async function signInNewParent(page: import("@playwright/test").Page) {
+  const email = newEmail();
+  const { error } = await admin.auth.admin.inviteUserByEmail(email);
+  if (error) throw error;
+  await page.goto(await latestAuthLink(email));
+  await page.getByRole("button", { name: "I agree" }).click();
+  await page.waitForURL(/\/parent$/);
+  return email;
+}
+
+// Adds a child on the parent home page and opens the child's page.
+export async function addChildAndOpen(page: import("@playwright/test").Page, nickname = "Noa") {
+  await page.getByLabel("Nickname").fill(nickname);
+  await page.getByRole("button", { name: "Add child" }).click();
+  await page.getByRole("link", { name: new RegExp(nickname) }).click();
+  await page.waitForURL(/\/parent\/children\//);
+}
