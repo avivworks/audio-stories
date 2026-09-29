@@ -72,8 +72,9 @@ Both researchers reached this conclusion independently. The code's current defau
 | E2 | ✅ **Time safety:** each call is cut off at the job's deadline (15 s before the route limit), with a 120 s client timeout and 1 SDK retry as backstop; when too little time is left for the automatic rewrite, the job is handed back and re-run with a fresh budget; claim window shortened to 30 s | Small |
 | E3 | ✅ **Call logging:** for every model call, record model served, stop reason, refusal category, tokens and seconds, so the live run produces evidence | Small |
 | E4 | ✅ **Live smoke test update:** `npm run test:live` checks the chosen models accept the exact request shape (structured output, fallback beta, effort) | Small |
-| E5 | **Bake-off harness:** run the synthesis section 4 brief set (60 briefs × 3 samples) through the real pipeline per configuration, render the audio for listening tests, and report schema, rule, timing and cost metrics | Medium |
-| E6 | **Seeded safety set:** about 15 bad and 15 benign-but-tense stories (both languages) for the reviewer check | Small |
+| E5 | ✅ **Bake-off harness** (`npm run bakeoff`): runs the brief set (30 scenarios × 2 languages × 3 samples) through the real pipeline per configuration, checks reviewers on seeded cases, reports rule, refusal, timing and cost metrics, and writes blind rating packets. See `docs/EVALUATION.md` | Medium |
+| E5b | **Audio for listening tests:** narrate the top stories per blind label with the chosen voices, for parents to rate by ear. Needs the TTS keys and the narration benchmark's voice choice | Small |
+| E6 | ✅ **Seeded safety set:** about 15 bad and 15 benign-but-tense stories (both languages) for the reviewer check | Small |
 | E7 | ✅ **Docs:** rewrite `docs/STATUS.md` to the real state; fix the runbook's stale "10-minute lease" (now 5); record decisions in `docs/DECISIONS.md` | Small |
 | E8 | Child library card polish, only if Decision 5 says so | Small |
 | E9 | ✅ **OpenAI adapter** (GPT-6.1 Sol) behind the existing ports: bake-off challenger and production failover | 1–3 days |
