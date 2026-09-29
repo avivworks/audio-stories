@@ -76,7 +76,7 @@ Both researchers reached this conclusion independently. The code's current defau
 | E6 | **Seeded safety set:** about 15 bad and 15 benign-but-tense stories (both languages) for the reviewer check | Small |
 | E7 | ✅ **Docs:** rewrite `docs/STATUS.md` to the real state; fix the runbook's stale "10-minute lease" (now 5); record decisions in `docs/DECISIONS.md` | Small |
 | E8 | Child library card polish, only if Decision 5 says so | Small |
-| E9 | **OpenAI adapter** (GPT-6.1 Sol) behind the existing ports: bake-off challenger and production failover | 1–3 days |
+| E9 | ✅ **OpenAI adapter** (GPT-6.1 Sol) behind the existing ports: bake-off challenger and production failover | 1–3 days |
 
 ### Needs independent QA
 

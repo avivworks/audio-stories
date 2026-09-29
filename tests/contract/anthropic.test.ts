@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
   AnthropicContentReviewer,
   AnthropicStoryGenerator,
-  toProviderStory,
   type ParseMessages,
 } from "@/infrastructure/llm/anthropic/adapter";
+import { toProviderStory } from "@/infrastructure/llm/provider-schema";
 import type { StoryRequest } from "@/interfaces/story-generator";
 import type { LlmCallRecord } from "@/infrastructure/llm/telemetry";
 import { StoryDocumentSchema, type StoryDocument } from "@/schemas/story/v1/story";

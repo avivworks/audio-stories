@@ -1,37 +1,30 @@
 import type { ContentReviewer } from "@/interfaces/content-reviewer";
 import type { StoryGenerator } from "@/interfaces/story-generator";
-import {
-  AnthropicContentReviewer,
-  AnthropicStoryGenerator,
-  anthropicParse,
-  type ParseMessages,
-} from "./anthropic/adapter";
-import type { LlmProvider, ModelChoice } from "./config";
+import { AnthropicContentReviewer, AnthropicStoryGenerator, anthropicParse } from "./anthropic/adapter";
+import type { ModelChoice } from "./config";
+import { OpenAIContentReviewer, OpenAIStoryGenerator, openaiParse } from "./openai/adapter";
 import { logCall, type CallObserver } from "./telemetry";
 
-// Builds the story writer and the safety reviewer from their model settings (decision T-17). Each
-// role may use a different provider; one SDK client is shared per provider.
+// Builds the story writer and the safety reviewer from their model settings (decisions T-17, T-18).
+// Each role may use a different provider; one SDK client is shared per provider.
 export function createLlmAdapters(
   choices: { writer: ModelChoice; reviewer: ModelChoice },
   options: { observe?: CallObserver } = {},
 ): { generator: StoryGenerator; reviewer: ContentReviewer } {
   const observe = options.observe ?? logCall;
-  const clients = new Map<LlmProvider, ParseMessages>();
-  const anthropic = () => {
-    if (!clients.has("anthropic")) clients.set("anthropic", anthropicParse());
-    return clients.get("anthropic")!;
-  };
-  const unsupported = (choice: ModelChoice): never => {
-    throw new Error(`No adapter for provider "${choice.provider}"`);
-  };
-  return {
-    generator:
-      choices.writer.provider === "anthropic"
-        ? new AnthropicStoryGenerator(anthropic(), choices.writer, observe)
-        : unsupported(choices.writer),
-    reviewer:
-      choices.reviewer.provider === "anthropic"
-        ? new AnthropicContentReviewer(anthropic(), choices.reviewer, observe)
-        : unsupported(choices.reviewer),
-  };
+  let anthropic: ReturnType<typeof anthropicParse> | undefined;
+  let openai: ReturnType<typeof openaiParse> | undefined;
+  const anthropicClient = () => (anthropic ??= anthropicParse());
+  const openaiClient = () => (openai ??= openaiParse());
+
+  const generator = (choice: ModelChoice): StoryGenerator =>
+    choice.provider === "anthropic"
+      ? new AnthropicStoryGenerator(anthropicClient(), choice, observe)
+      : new OpenAIStoryGenerator(openaiClient(), choice, observe);
+  const reviewer = (choice: ModelChoice): ContentReviewer =>
+    choice.provider === "anthropic"
+      ? new AnthropicContentReviewer(anthropicClient(), choice, observe)
+      : new OpenAIContentReviewer(openaiClient(), choice, observe);
+
+  return { generator: generator(choices.writer), reviewer: reviewer(choices.reviewer) };
 }

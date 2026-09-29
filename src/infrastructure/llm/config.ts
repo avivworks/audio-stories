@@ -40,3 +40,14 @@ export function modelChoicesFromEnv(env: Record<string, string | undefined>) {
     reviewer: parseModelChoice(env.STORY_REVIEWER_MODEL || DEFAULT_REVIEWER),
   };
 }
+
+const API_KEY_VARS: Record<LlmProvider, string> = {
+  anthropic: "ANTHROPIC_API_KEY",
+  openai: "OPENAI_API_KEY",
+};
+
+// The API key variables the chosen models need that are not set.
+export function missingApiKeys(choices: ModelChoice[], env: Record<string, string | undefined>): string[] {
+  const needed = new Set(choices.map((choice) => API_KEY_VARS[choice.provider]));
+  return [...needed].filter((name) => !env[name]);
+}
