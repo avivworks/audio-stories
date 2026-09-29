@@ -5,9 +5,9 @@ import type { ContentReviewer, ReviewContext, ReviewVerdict } from "@/interfaces
 import type { CallOptions, ProviderFailure, ValidationFailure } from "@/interfaces/errors";
 import type { StoryGenerator, StoryRequest } from "@/interfaces/story-generator";
 import type { StoryDocument } from "@/schemas/story/v1/story";
-import type { ModelChoice } from "../config";
 import {
   CLIENT_TIMEOUT_MS,
+  type CallContext,
   MAX_OUTPUT_TOKENS,
   VerdictSchema,
   asProviderFailure,
@@ -24,19 +24,17 @@ import {
   reviewUserPrompt,
   storyUserPrompt,
 } from "../prompts/story";
-import { logCall, type CallObserver, type LlmCallRecord } from "../telemetry";
+import { logCall, startCallRecord, type CallObserver } from "../telemetry";
 
 export type ParseMessages = Anthropic["beta"]["messages"]["parse"];
 
 // Server-side refusal fallbacks: a declined request is retried on a fallback model within the same call.
 const FALLBACK_BETA = "server-side-fallback-2026-07-01";
 
-type Choice = Pick<ModelChoice, "model" | "effort">;
-
 export class AnthropicStoryGenerator implements StoryGenerator {
   constructor(
     private readonly parse: ParseMessages,
-    private readonly choice: Choice,
+    private readonly choice: CallContext["choice"],
     private readonly observe: CallObserver = logCall,
   ) {}
 
@@ -61,7 +59,7 @@ export class AnthropicStoryGenerator implements StoryGenerator {
 export class AnthropicContentReviewer implements ContentReviewer {
   constructor(
     private readonly parse: ParseMessages,
-    private readonly choice: Choice,
+    private readonly choice: CallContext["choice"],
     private readonly observe: CallObserver = logCall,
   ) {}
 
@@ -97,32 +95,17 @@ type ParsedMessage = Awaited<ReturnType<ParseMessages>>;
 // Sends one structured request, records the call, and turns stop reasons and SDK errors into failures.
 async function send(
   parse: ParseMessages,
-  call: {
-    role: LlmCallRecord["role"];
-    choice: Choice;
-    observe: CallObserver;
-    signal: AbortSignal | undefined;
-  },
+  call: CallContext,
   body: {
     system: string;
     messages: { role: "user"; content: string }[];
     format: ReturnType<typeof betaZodOutputFormat>;
   },
 ): Promise<Result<ParsedMessage, ProviderFailure | ValidationFailure>> {
-  const started = Date.now();
-  const record = (fields: Partial<LlmCallRecord>) =>
-    call.observe({
-      role: call.role,
-      provider: "anthropic",
-      requestedModel: call.choice.model,
-      servedModel: null,
-      outcome: "error",
-      refusalCategory: null,
-      inputTokens: null,
-      outputTokens: null,
-      ms: Date.now() - started,
-      ...fields,
-    });
+  const record = startCallRecord(
+    { role: call.role, provider: "anthropic", requestedModel: call.choice.model },
+    call.observe,
+  );
 
   let message: ParsedMessage;
   try {

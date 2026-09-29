@@ -5,9 +5,9 @@ import type { ContentReviewer, ReviewContext, ReviewVerdict } from "@/interfaces
 import type { CallOptions, ProviderFailure, ValidationFailure } from "@/interfaces/errors";
 import type { StoryGenerator, StoryRequest } from "@/interfaces/story-generator";
 import type { StoryDocument } from "@/schemas/story/v1/story";
-import type { ModelChoice } from "../config";
 import {
   CLIENT_TIMEOUT_MS,
+  type CallContext,
   MAX_OUTPUT_TOKENS,
   VerdictSchema,
   asProviderFailure,
@@ -24,19 +24,17 @@ import {
   reviewUserPrompt,
   storyUserPrompt,
 } from "../prompts/story";
-import { logCall, type CallObserver, type LlmCallRecord } from "../telemetry";
+import { logCall, startCallRecord, type CallObserver } from "../telemetry";
 
 // OpenAI Responses API adapter: the bake-off challenger and a failover for the Anthropic adapter
 // (decision T-18). Same prompts, same provider schema, same failure mapping.
 
 export type ResponsesParse = OpenAI["responses"]["parse"];
 
-type Choice = Pick<ModelChoice, "model" | "effort">;
-
 export class OpenAIStoryGenerator implements StoryGenerator {
   constructor(
     private readonly parse: ResponsesParse,
-    private readonly choice: Choice,
+    private readonly choice: CallContext["choice"],
     private readonly observe: CallObserver = logCall,
   ) {}
 
@@ -61,7 +59,7 @@ export class OpenAIStoryGenerator implements StoryGenerator {
 export class OpenAIContentReviewer implements ContentReviewer {
   constructor(
     private readonly parse: ResponsesParse,
-    private readonly choice: Choice,
+    private readonly choice: CallContext["choice"],
     private readonly observe: CallObserver = logCall,
   ) {}
 
@@ -94,28 +92,13 @@ export function openaiParse(apiKey?: string): ResponsesParse {
 // Sends one structured request, records the call, and returns the parsed output or a failure.
 async function send(
   parse: ResponsesParse,
-  call: {
-    role: LlmCallRecord["role"];
-    choice: Choice;
-    observe: CallObserver;
-    signal: AbortSignal | undefined;
-  },
+  call: CallContext,
   body: { instructions: string; input: string; format: ReturnType<typeof zodTextFormat> },
 ): Promise<Result<unknown, ProviderFailure | ValidationFailure>> {
-  const started = Date.now();
-  const record = (fields: Partial<LlmCallRecord>) =>
-    call.observe({
-      role: call.role,
-      provider: "openai",
-      requestedModel: call.choice.model,
-      servedModel: null,
-      outcome: "error",
-      refusalCategory: null,
-      inputTokens: null,
-      outputTokens: null,
-      ms: Date.now() - started,
-      ...fields,
-    });
+  const record = startCallRecord(
+    { role: call.role, provider: "openai", requestedModel: call.choice.model },
+    call.observe,
+  );
 
   let response: Awaited<ReturnType<ResponsesParse>>;
   try {

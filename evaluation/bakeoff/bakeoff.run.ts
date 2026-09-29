@@ -87,17 +87,19 @@ const adaptersFor = (choices: { writer: ModelChoice; reviewer: ModelChoice }, ca
     : createLlmAdapters(choices, { observe: (call) => void calls.push(call) });
 const sharedReviewer = parseModelChoice(configs.sharedReviewer);
 
+const writerIds = list(env.BAKEOFF_WRITERS);
+const reviewerIds = list(env.BAKEOFF_REVIEWERS);
+const scenarioIds = list(env.BAKEOFF_SCENARIOS);
+
 const writers = configs.writers
-  .filter((config) => !list(env.BAKEOFF_WRITERS) || list(env.BAKEOFF_WRITERS)!.includes(config.id))
+  .filter((config) => !writerIds || writerIds.includes(config.id))
   .map((config) => ({ id: config.id, choice: parseModelChoice(config.writer) }))
   .filter((config) => hasKeys(config.choice, sharedReviewer));
 const reviewers = configs.reviewers
-  .filter((config) => !list(env.BAKEOFF_REVIEWERS) || list(env.BAKEOFF_REVIEWERS)!.includes(config.id))
+  .filter((config) => !reviewerIds || reviewerIds.includes(config.id))
   .map((config) => ({ id: config.id, choice: parseModelChoice(config.reviewer) }))
   .filter((config) => hasKeys(config.choice));
-const selected = scenarios.filter(
-  (scenario) => !list(env.BAKEOFF_SCENARIOS) || list(env.BAKEOFF_SCENARIOS)!.includes(scenario.id),
-);
+const selected = scenarios.filter((scenario) => !scenarioIds || scenarioIds.includes(scenario.id));
 const samples = Number(env.BAKEOFF_SAMPLES ?? 3);
 const concurrency = Number(env.BAKEOFF_CONCURRENCY ?? 6);
 

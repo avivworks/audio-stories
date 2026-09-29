@@ -5,9 +5,19 @@ import type { ProviderFailure, ValidationFailure } from "@/interfaces/errors";
 import type { StoryRequest } from "@/interfaces/story-generator";
 import { ICON_KEYS } from "@/schemas/story/v1/icons";
 import { StoryDocumentSchema, type ShapeId, type StoryDocument } from "@/schemas/story/v1/story";
+import type { ModelChoice } from "./config";
+import type { CallObserver, LlmCallRecord } from "./telemetry";
 
 // What every LLM adapter shares: the structured-output format sent to the provider and the
 // conversion back to our story document (plan KTD3).
+
+// What an adapter's request helper needs to know about one call.
+export interface CallContext {
+  role: LlmCallRecord["role"];
+  choice: Pick<ModelChoice, "model" | "effort">;
+  observe: CallObserver;
+  signal: AbortSignal | undefined;
+}
 
 // Room for the story plus the model's thinking.
 export const MAX_OUTPUT_TOKENS = 16000;
