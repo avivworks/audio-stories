@@ -2,13 +2,29 @@
 
 A parent-controlled, AI-generated interactive audio story MVP for children aged about 3–6.
 
-Start here:
+## Source of truth
 
-- `docs/PRD.md` — the product.
-- `docs/MVP_SCOPE.md` — what is in and out.
-- `docs/ARCHITECTURE.md` and `docs/DECISIONS.md` — how it is built and why.
-- `docs/DATA_MODEL.md` — the story schema and entities.
+This GitHub repository is the **sole source of truth** for the project.
+
+Approved product scope, architecture, decisions, implementation, tests, and current project status must be reflected here.
+
+Chat history, uploaded files, model memory, local notes, and external model outputs may support the work, but they are not authoritative until their relevant conclusions are incorporated into this repository.
+
+## Start here
+
+- [Project Status](docs/STATUS.md) — the current authoritative state.
+- [Project Workplan](docs/PROJECT_WORKPLAN.md) — the delivery plan.
+- [PRD](docs/PRD.md) — the product.
+- [MVP Scope](docs/MVP_SCOPE.md) — what is in and out.
+- [Architecture](docs/ARCHITECTURE.md) and [Decisions](docs/DECISIONS.md) — how it is built and why.
+- [Data Model](docs/DATA_MODEL.md) — the story schema and entities.
 - `docs/plans/` — plans and task specs.
+
+## Working rule
+
+At the start of every non-trivial session, project status should be reconstructed from this repository before substantial planning, research, or implementation begins.
+
+Any material change to product scope, architecture, acceptance criteria, or approved decisions must be explicitly recorded here.
 
 ## Setup
 
