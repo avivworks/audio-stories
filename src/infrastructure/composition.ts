@@ -101,12 +101,13 @@ export function createRunnerDeps(): RunnerDeps {
 }
 
 // Services for a signed-in parent. Stories are read and changed through the parent's own session,
-// so row-level security guards every step; jobs, narration records and audio files are server-only
-// and go through the service client after that ownership check.
+// so row-level security guards every step; narration (which publishes), jobs and audio files are
+// server-only and go through the service client after the story service has read the version
+// through that session, which is the ownership check.
 export function createParentServices(sessionDb: Db, wakeRunner: () => void): StoryServiceDeps {
   const stories = new SupabaseStoryRepository(sessionDb);
   const db = serviceDb();
-  const narration = narrationDeps(stories, db, aiProviders().synthesizer);
+  const narration = narrationDeps(new SupabaseStoryRepository(db), db, aiProviders().synthesizer);
   return {
     stories,
     queue: narration.queue,

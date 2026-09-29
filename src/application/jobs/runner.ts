@@ -13,9 +13,9 @@ export interface RunnerDeps {
   now?: () => number;
 }
 
-// Long enough for the slowest normal job: a generation with one automatic regeneration is up to
-// four model calls.
-const LEASE_SECONDS = 600;
+// A job can run no longer than the runner route's maxDuration (300s), so after that its worker is
+// gone and the job can be claimed again.
+const LEASE_SECONDS = 300;
 
 // Retry delay grows with each attempt: 30s, 60s, 120s, ...
 export const retryDelaySeconds = (attempt: number) => 30 * 2 ** Math.max(0, attempt - 1);
@@ -25,6 +25,12 @@ export async function runNextJob(deps: RunnerDeps): Promise<boolean> {
   const job = await deps.queue.claim(LEASE_SECONDS);
   if (!job) return false;
   const handler = deps.handlers[job.kind];
+  // Every claim counts as an attempt, including re-claims after a worker was killed mid-run (its
+  // lease expired). Past the limit, stop instead of re-running it forever.
+  if (job.attempts > job.maxAttempts) {
+    await giveUp(deps, handler, job, "Stopped after running out of time on every attempt");
+    return true;
+  }
   try {
     await handler.run(job);
     await deps.queue.succeed(job.id);
@@ -33,11 +39,21 @@ export async function runNextJob(deps: RunnerDeps): Promise<boolean> {
     if (error instanceof RetryableJobError && job.attempts < job.maxAttempts) {
       await deps.queue.retryLater(job.id, message, retryDelaySeconds(job.attempts));
     } else {
-      await handler.giveUp(job, message);
-      await deps.queue.fail(job.id, message);
+      await giveUp(deps, handler, job, message);
     }
   }
   return true;
+}
+
+// Records the failure on the story, then fails the job even if that recording throws, so the job
+// is never claimed again.
+async function giveUp(deps: RunnerDeps, handler: JobHandler, job: Job, message: string) {
+  try {
+    await handler.giveUp(job, message);
+  } catch (error) {
+    console.error(`Could not record the failure of job ${job.id}`, error);
+  }
+  await deps.queue.fail(job.id, message);
 }
 
 // Runs ready jobs until the queue is idle or the time budget is spent.

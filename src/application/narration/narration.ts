@@ -44,7 +44,7 @@ export function narratedSlots(
 export async function startNarration(versionId: string, deps: NarrationDeps): Promise<void> {
   const version = await readVersion(versionId, deps);
   if (!version.document) throw new Error(`Version ${versionId} has no document to narrate`);
-  await move(version, "narration_started", deps);
+  if (!(await move(version, "narration_started", deps))) return;
   const slots = narratedSlots(version.document).map((slot) => slot.key);
   await deps.narration.createPending(versionId, slots);
   for (const slotKey of slots) await deps.queue.enqueue({ kind: "narrate_clip", versionId, slotKey });
@@ -57,7 +57,7 @@ export async function narrateClip(job: Job, deps: NarrationDeps): Promise<void> 
   const assets = await deps.narration.list(version.id);
   // An uploaded recording (or an earlier run) may already cover this slot.
   if (assets.find((asset) => asset.slotKey === job.slotKey)?.status === "ready") {
-    await publishIfComplete(version.id, deps);
+    await finishIfComplete(version.id, deps);
     return;
   }
   const slot = narratedSlots(version.document).find((s) => s.key === job.slotKey);
@@ -76,7 +76,7 @@ export async function narrateClip(job: Job, deps: NarrationDeps): Promise<void> 
     storagePath: path,
     durationMs: spoken.value.durationMs,
   });
-  await publishIfComplete(version.id, deps);
+  await finishIfComplete(version.id, deps);
 }
 
 // Called when a retryable narration failure runs out of attempts.
@@ -107,22 +107,32 @@ export async function uploadRecording(
     storagePath: path,
     durationMs: recording.durationMs,
   });
-  const assets = await deps.narration.list(version.id);
-  if (version.state === "narration_failed" && assets.every((asset) => asset.status === "ready")) {
-    await move(version, "retry", deps);
-  }
-  await publishIfComplete(version.id, deps);
+  await finishIfComplete(version.id, deps);
 }
 
-// Re-runs narration for every slot that has no audio yet (plan R18).
+// Re-runs narration for every slot that has no audio yet (plan R18). If every slot already has
+// audio (the parent uploaded the missing ones), there is nothing to re-run and it publishes now.
 export async function retryNarration(versionId: string, deps: NarrationDeps): Promise<void> {
   const version = await readVersion(versionId, deps);
-  await move(version, "retry", deps);
+  if (!(await move(version, "retry", deps))) return;
   await deps.narration.resetFailed(versionId);
   for (const asset of await deps.narration.list(versionId)) {
     if (asset.status === "pending")
       await deps.queue.enqueue({ kind: "narrate_clip", versionId, slotKey: asset.slotKey });
   }
+  await publishIfComplete(versionId, deps);
+}
+
+// Called whenever a slot gets audio. A version that had a failed clip goes back to narrating once
+// every slot has audio again, so it can publish without the parent pressing Retry.
+async function finishIfComplete(versionId: string, deps: NarrationDeps): Promise<void> {
+  const version = await readVersion(versionId, deps);
+  if (version.state === "narration_failed") {
+    const assets = await deps.narration.list(versionId);
+    if (!assets.every((asset) => asset.status === "ready")) return;
+    if (!(await move(version, "retry", deps))) return;
+  }
+  await publishIfComplete(versionId, deps);
 }
 
 // Publishes once every slot has audio; until then the previous published version stays live (R16).
@@ -143,8 +153,7 @@ export async function publishIfComplete(versionId: string, deps: NarrationDeps):
   };
   const next = transition(version.state, "narration_completed");
   if (!next.ok) return false;
-  await deps.stories.publishVersion(versionId, manifest);
-  return true;
+  return deps.stories.publishVersion(versionId, manifest);
 }
 
 async function failSlot(version: VersionRecord, slotKey: string, message: string, deps: NarrationDeps) {
@@ -158,8 +167,9 @@ async function readVersion(versionId: string, deps: Pick<NarrationDeps, "stories
   return read.value;
 }
 
+// False when another request moved the version first; the caller then leaves it alone.
 async function move(version: VersionRecord, event: VersionEvent, deps: Pick<NarrationDeps, "stories">) {
   const next = transition(version.state, event);
   if (!next.ok) throw new Error(next.error.message);
-  await deps.stories.updateVersion(version.id, { state: next.value });
+  return deps.stories.updateVersion(version.id, { state: next.value }, version.state);
 }

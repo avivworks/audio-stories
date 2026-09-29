@@ -170,8 +170,8 @@ export function StoryReview({
 
   const [regenerateState, regenerateSubmit, regenerating] = useActionState(actions.regenerate, {});
   const [approveState, approveSubmit, approving] = useActionState(actions.approve, {});
-  const [quickState, quickSubmit] = useActionState(actions.quickApprove, {});
-  const [discardState, discardSubmit] = useActionState(actions.discard, {});
+  const [quickState, quickSubmit, quickApproving] = useActionState(actions.quickApprove, {});
+  const [discardState, discardSubmit, discarding] = useActionState(actions.discard, {});
 
   return (
     <div className="flex flex-col gap-6">
@@ -225,11 +225,18 @@ export function StoryReview({
             </form>
             <form action={quickSubmit}>
               <HiddenFields ids={ids} />
-              <button className="rounded border px-4 py-2">{t.quickApprove}</button>
+              <button disabled={quickApproving} className="rounded border px-4 py-2 disabled:opacity-50">
+                {t.quickApprove}
+              </button>
             </form>
             <form action={discardSubmit}>
               <HiddenFields ids={ids} />
-              <button className="rounded border px-4 py-2 text-red-700">{t.discard}</button>
+              <button
+                disabled={discarding}
+                className="rounded border px-4 py-2 text-red-700 disabled:opacity-50"
+              >
+                {t.discard}
+              </button>
             </form>
           </div>
           <Messages state={approveState} />

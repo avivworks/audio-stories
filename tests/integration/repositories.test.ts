@@ -46,12 +46,27 @@ describe("story repository", () => {
   });
 
   it("stores and returns a valid document", async () => {
-    const repo = new SupabaseStoryRepository(parent.db);
     const { versionId } = await newStory();
     const document = StoryDocumentSchema.parse(shape1Story);
-    await repo.updateVersion(versionId, { state: "in_review", document });
-    const read = await repo.getVersion(versionId);
+    // Finishing generation is the job's move, so it runs on the service client.
+    await new SupabaseStoryRepository(admin()).updateVersion(
+      versionId,
+      { state: "in_review", document },
+      "generating",
+    );
+    const read = await new SupabaseStoryRepository(parent.db).getVersion(versionId);
     expect(read.ok && read.value.document).toEqual(document);
+    expect(read.ok && read.value.state).toBe("in_review");
+  });
+
+  it("leaves a version alone when it is no longer in the expected state", async () => {
+    const repo = new SupabaseStoryRepository(admin());
+    const { versionId } = await newStory();
+    const document = StoryDocumentSchema.parse(shape1Story);
+    expect(await repo.updateVersion(versionId, { state: "in_review", document }, "generating")).toBe(true);
+    // A stale job still thinks the version is generating.
+    expect(await repo.updateVersion(versionId, { state: "failed" }, "generating")).toBe(false);
+    const read = await repo.getVersion(versionId);
     expect(read.ok && read.value.state).toBe("in_review");
   });
 

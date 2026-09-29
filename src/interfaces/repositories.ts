@@ -82,14 +82,18 @@ export interface StoryRepository {
     },
   ): Promise<{ versionId: string; versionNumber: number }>;
   getVersion(versionId: string): Promise<Result<VersionRecord, ValidationFailure | NotFound>>;
-  // Marks the version published with its manifest and points the story at it (plan R16).
-  publishVersion(versionId: string, manifest: Manifest): Promise<void>;
+  // Marks a narrating version published with its manifest and points the story at it, in one step
+  // (plan R16). False when the version was no longer narrating, so nothing changed.
+  publishVersion(versionId: string, manifest: Manifest): Promise<boolean>;
   // The child a version's story is for, or null for baseline stories that belong to no child.
   getChildForVersion(versionId: string): Promise<{ nickname: string; ageYears: AgeYears } | null>;
+  // Changes the version only if it is still in `expectedState`; false when another request moved it
+  // first, so a stale or duplicate job cannot overwrite a version that has moved on.
   updateVersion(
     versionId: string,
     changes: { state?: VersionState; document?: StoryDocument; failure?: unknown; inputs?: StoryInputs },
-  ): Promise<void>;
+    expectedState: VersionState,
+  ): Promise<boolean>;
 }
 
 export interface NarrationAsset {

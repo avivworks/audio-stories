@@ -71,7 +71,7 @@ describe("story service (acting as the parent)", () => {
       stories: new SupabaseStoryRepository(parent.db),
       queue,
       narration: {
-        stories: new SupabaseStoryRepository(parent.db),
+        stories: new SupabaseStoryRepository(serviceDb),
         narration: new SupabaseNarrationRepository(serviceDb),
         audio: new SupabaseAudioStore(serviceDb),
         queue,
@@ -169,6 +169,19 @@ describe("story service (acting as the parent)", () => {
       reviewMs: 95_000,
       shape: "shape3",
     });
+  });
+
+  it("refuses to approve a draft whose text breaks the story rules, however it was written", async () => {
+    const { versionId } = await inReview();
+    // Written straight through the API with the parent's session, skipping editSlot's checks.
+    const broken = structuredClone(document);
+    broken.segments.middle = { text: "Back from the forest they rested." };
+    const write = await parent.db.from("story_versions").update({ document: broken }).eq("id", versionId);
+    expect(write.error).toBeNull();
+
+    const result = await approve(versionId, null, deps);
+    expect(result).toMatchObject({ ok: false, error: { code: "rules_failed" } });
+    expect((await version(versionId)).state).toBe("in_review");
   });
 
   it("refuses to approve a story that is still generating", async () => {

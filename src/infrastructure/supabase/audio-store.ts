@@ -27,7 +27,8 @@ export class SupabaseAudioStore implements AudioStore {
     const urls: Record<string, string> = {};
     for (const entry of data) {
       if (entry.error || !entry.path || !entry.signedUrl) {
-        throw new Error(`Could not sign ${entry.path ?? "audio"}: ${entry.error}`);
+        console.error(`Could not sign ${entry.path ?? "audio"}: ${entry.error}`);
+        continue;
       }
       urls[entry.path] = entry.signedUrl;
     }

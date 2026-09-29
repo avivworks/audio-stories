@@ -136,6 +136,100 @@ describe("row-level security", () => {
     });
   });
 
+  // A parent calling the REST API directly, not through the app, must not skip review or reach
+  // other families.
+  describe("writes a parent can make on their own stories", () => {
+    let own: { storyId: string; versionId: string };
+
+    const versionState = async (id: string) =>
+      (await admin().from("story_versions").select("state").eq("id", id).single()).data?.state;
+
+    beforeAll(async () => {
+      own = await new SupabaseStoryRepository(a.db).createStory({
+        parentId: a.id,
+        childProfileId: aChild,
+        isBaseline: false,
+        shape: "linear",
+        language: "en",
+        inputs,
+      });
+    });
+
+    it("cannot turn their story into a baseline or point it at a version", async () => {
+      const baseline = await a.db
+        .from("stories")
+        .update({ is_baseline: true, child_profile_id: null })
+        .eq("id", own.storyId);
+      expect(baseline.error).not.toBeNull();
+      const pointer = await a.db
+        .from("stories")
+        .update({ published_version_id: own.versionId })
+        .eq("id", own.storyId);
+      expect(pointer.error).not.toBeNull();
+      const story = await admin()
+        .from("stories")
+        .select("is_baseline, published_version_id")
+        .eq("id", own.storyId)
+        .single();
+      expect(story.data).toEqual({ is_baseline: false, published_version_id: null });
+    });
+
+    it("cannot create a story that is already published", async () => {
+      const { error } = await a.db
+        .from("stories")
+        .insert({ parent_id: a.id, child_profile_id: aChild, published_version_id: own.versionId });
+      expect(error).not.toBeNull();
+    });
+
+    it("cannot publish a version, set its manifest or skip generation", async () => {
+      for (const state of ["published", "narrating", "approved", "in_review"]) {
+        const { error } = await a.db.from("story_versions").update({ state }).eq("id", own.versionId);
+        expect(error, state).not.toBeNull();
+      }
+      const manifest = await a.db
+        .from("story_versions")
+        .update({ manifest: { slots: [] } })
+        .eq("id", own.versionId);
+      expect(manifest.error).not.toBeNull();
+      expect(await versionState(own.versionId)).toBe("generating");
+    });
+
+    it("cannot add a version that starts out approved or published", async () => {
+      for (const state of ["approved", "published"]) {
+        const { error } = await a.db.from("story_versions").insert({
+          story_id: own.storyId,
+          version_number: 99,
+          state,
+          shape: "linear",
+          language: "en",
+        });
+        expect(error, state).not.toBeNull();
+      }
+    });
+
+    it("can still move their own draft through review", async () => {
+      await admin().from("story_versions").update({ state: "in_review" }).eq("id", own.versionId);
+      const repo = new SupabaseStoryRepository(a.db);
+      expect(await repo.updateVersion(own.versionId, { inputs }, "in_review")).toBe(true);
+      expect(await repo.updateVersion(own.versionId, { state: "approved" }, "in_review")).toBe(true);
+      expect(await versionState(own.versionId)).toBe("approved");
+      // Once approved, the text is locked.
+      const { error } = await a.db
+        .from("story_versions")
+        .update({ inputs: { ...inputs, note: "late change" } })
+        .eq("id", own.versionId);
+      expect(error).not.toBeNull();
+    });
+
+    it("can still remove their story from the child's library", async () => {
+      const { error } = await a.db
+        .from("stories")
+        .update({ removed_at: new Date().toISOString() })
+        .eq("id", own.storyId);
+      expect(error).toBeNull();
+    });
+  });
+
   describe("pilot events", () => {
     it("lets a parent record an event but not read events", async () => {
       const insert = await a.db

@@ -49,14 +49,22 @@ export function Player({
   // One audio element for every clip, so iOS keeps playing after the first tap (plan KTD8).
   const current = state.current;
   const currentUrl = current ? audioUrls[current.key] : undefined;
+  // Each start supersedes the last one; a superseded play() rejects, and its late result must not
+  // bring back the tap overlay over audio that a newer start got playing.
+  const latestStart = useRef(0);
+  const play = (url: string) => {
+    if (!audio.current) return;
+    const attempt = ++latestStart.current;
+    void startClip(audio.current, url).then((played) => {
+      if (attempt === latestStart.current) setNeedsTap(!played);
+    });
+  };
   useEffect(() => {
-    if (!audio.current || !currentUrl) return;
-    void startClip(audio.current, currentUrl).then((played) => setNeedsTap(!played));
+    if (currentUrl) play(currentUrl);
   }, [current, currentUrl]);
 
   const replay = () => {
-    if (audio.current && currentUrl)
-      void startClip(audio.current, currentUrl).then((played) => setNeedsTap(!played));
+    if (currentUrl) play(currentUrl);
   };
 
   // While the choice buttons show, repeat the prompt once if nothing is tapped.

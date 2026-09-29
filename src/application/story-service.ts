@@ -11,6 +11,7 @@ export interface StoryServiceDeps {
   // Acting as the parent: row-level security limits every read and write to their own stories.
   stories: StoryRepository;
   queue: JobQueue;
+  // Runs as the server, since narration publishes; call it only after reading the version above.
   narration: NarrationDeps;
   events: PilotEvents;
   languages: Record<Language, LanguageProfile>;
@@ -133,7 +134,9 @@ export async function editSlot(
 
   let target = version.id;
   if (where.value === "same_version") {
-    await deps.stories.updateVersion(version.id, { document: checked.story });
+    if (!(await deps.stories.updateVersion(version.id, { document: checked.story }, version.state))) {
+      return err(changedMeanwhile);
+    }
   } else {
     ({ versionId: target } = await deps.stories.createVersion(version.storyId, {
       state: "in_review",
@@ -160,10 +163,14 @@ export async function discard(versionId: string, deps: StoryServiceDeps) {
   return moved;
 }
 
-// Approval locks the version and starts narration (R14, R15).
+// Approval locks the version and starts narration (R14, R15). The story rules run once more, since
+// a draft's text can also be written straight through the database API rather than editSlot.
 export async function approve(versionId: string, reviewMs: number | null, deps: StoryServiceDeps) {
   const read = await readVersion(versionId, deps);
   if (!read.ok) return read;
+  if (read.value.document && !validateStory(read.value.document, deps.languages).ok) {
+    return err(business("rules_failed", "This story breaks the story rules; edit or regenerate it first"));
+  }
   const moved = await move(read.value, "approve", deps);
   if (!moved.ok) return moved;
   await startNarration(versionId, deps.narration);
@@ -255,8 +262,15 @@ async function move(
 ): Promise<Result<{ versionId: string }, BusinessError>> {
   const next = transition(version.state, event);
   if (!next.ok) return next;
-  await deps.stories.updateVersion(version.id, { state: next.value, ...extra });
+  if (!(await deps.stories.updateVersion(version.id, { state: next.value, ...extra }, version.state))) {
+    return err(changedMeanwhile);
+  }
   return ok({ versionId: version.id });
 }
 
 const business = (code: string, message: string): BusinessError => ({ kind: "business", code, message });
+
+const changedMeanwhile = business(
+  "conflict",
+  "This story changed in the meantime. Reload the page and try again.",
+);

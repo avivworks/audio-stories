@@ -4,13 +4,13 @@ import { StoryDocumentSchema } from "@/schemas/story/v1/story";
 import type { Db } from "./client";
 
 const PUBLISHED =
-  "id, is_baseline, removed_at, published:story_versions!stories_published_version_fk(id, document, manifest)";
+  "id, is_baseline, removed_at, published:story_versions!stories_published_version_fk(id, state, document, manifest)";
 
 interface Row {
   id: string;
   is_baseline: boolean;
   removed_at: string | null;
-  published: { id: string; document: unknown; manifest: unknown } | null;
+  published: { id: string; state: string; document: unknown; manifest: unknown } | null;
 }
 
 export class SupabaseChildLibrary implements ChildLibraryReader {
@@ -41,9 +41,10 @@ export class SupabaseChildLibrary implements ChildLibraryReader {
   }
 }
 
-// Stored documents and manifests are validated before child mode uses them.
+// Only a version that is still published reaches child mode, and its stored document and manifest
+// are validated first.
 function toPublished(row: Row): PublishedStory[] {
-  if (!row.published || row.removed_at) return [];
+  if (!row.published || row.removed_at || row.published.state !== "published") return [];
   const document = StoryDocumentSchema.safeParse(row.published.document);
   const manifest = ManifestSchema.safeParse(row.published.manifest);
   if (!document.success || !manifest.success) return [];

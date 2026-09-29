@@ -55,3 +55,21 @@ test("an upload that is not an MP3 is refused with a clear message", async ({ pa
   await page.getByRole("button", { name: "Upload recording", exact: true }).click();
   await expect(page.getByText("That doesn't look like an MP3 file.")).toBeVisible();
 });
+
+test("discarding a rewrite of a live story keeps it live and still removable", async ({ page }) => {
+  await createStory(page, "A village");
+  await expect(page.getByText("Ready for your review")).toBeVisible({ timeout: 60_000 });
+  await page.getByRole("button", { name: "Approve", exact: true }).click();
+  await expect(page.getByText("This story is in your child's library.")).toBeVisible({ timeout: 90_000 });
+
+  await page.getByRole("button", { name: "Rewrite the whole story" }).click();
+  await expect(page.getByText("Ready for your review")).toBeVisible({ timeout: 60_000 });
+  // While the rewrite waits for review, the live version can already be removed.
+  await expect(page.getByRole("button", { name: "Remove from library" })).toBeVisible();
+  await page.getByRole("button", { name: "Discard" }).click();
+
+  await expect(page.getByText("This story is in your child's library.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Rewrite the whole story" })).toBeVisible();
+  await page.getByRole("button", { name: "Remove from library" }).click();
+  await expect(page.getByText("This story was removed from your child's library.")).toBeVisible();
+});

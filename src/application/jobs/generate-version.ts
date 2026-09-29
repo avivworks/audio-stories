@@ -135,7 +135,8 @@ async function moveTo(
 ) {
   const next = transition(version.state, event);
   if (!next.ok) throw new Error(next.error.message);
-  await deps.stories.updateVersion(version.id, { state: next.value, ...changes });
+  // A no-op if the version moved on meanwhile (the parent regenerated it, or a duplicate run finished).
+  await deps.stories.updateVersion(version.id, { state: next.value, ...changes }, version.state);
 }
 
 const describeRule = (failure: RuleFailure) =>

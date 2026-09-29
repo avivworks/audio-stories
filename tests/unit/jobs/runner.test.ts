@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { retryDelaySeconds, runJobs } from "@/application/jobs/runner";
+import { describe, expect, it, vi } from "vitest";
+import { retryDelaySeconds, runJobs, runNextJob } from "@/application/jobs/runner";
 
 describe("retryDelaySeconds", () => {
   it("doubles from 30 seconds", () => {
@@ -40,5 +40,58 @@ describe("runJobs", () => {
       1000,
     );
     expect(processed).toBe(3);
+  });
+});
+
+describe("runNextJob", () => {
+  // A queue holding one job, recording what the runner did with it.
+  function oneJob(attempts: number, giveUp: () => Promise<void> = async () => {}) {
+    const calls: string[] = [];
+    const deps = {
+      queue: {
+        claim: async () => ({
+          id: 7,
+          kind: "generate_version" as const,
+          versionId: "v",
+          slotKey: null,
+          attempts,
+          maxAttempts: 4,
+        }),
+        succeed: async () => void calls.push("succeed"),
+        retryLater: async () => void calls.push("retryLater"),
+        fail: async () => void calls.push("fail"),
+        enqueue: async () => 0,
+      },
+      handlers: {
+        generate_version: {
+          run: async () => {
+            calls.push("run");
+            throw new Error("boom");
+          },
+          giveUp: async () => {
+            calls.push("giveUp");
+            await giveUp();
+          },
+        },
+        narrate_clip: { run: async () => {}, giveUp: async () => {} },
+      },
+    };
+    return { deps, calls };
+  }
+
+  it("gives up without running a job re-claimed past its attempt limit (lease expired mid-run)", async () => {
+    const { deps, calls } = oneJob(5);
+    await runNextJob(deps);
+    expect(calls).toEqual(["giveUp", "fail"]);
+  });
+
+  it("still fails the job when recording the failure throws, so it is not claimed again", async () => {
+    const { deps, calls } = oneJob(1, async () => {
+      throw new Error("database down");
+    });
+    const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+    await runNextJob(deps);
+    quiet.mockRestore();
+    expect(calls).toEqual(["run", "giveUp", "fail"]);
   });
 });

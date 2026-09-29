@@ -37,7 +37,13 @@ export async function StoryWorkspace({ storyId, baseline }: { storyId: string; b
   const stories = new SupabaseStoryRepository(db);
   const story = await stories.getStory(storyId);
   if (!story || story.isBaseline !== baseline) notFound();
-  const read = await stories.getVersion(story.latest.versionId);
+  // After a discarded draft, the live version is the one to show, so the parent can still edit or
+  // remove it.
+  const shownId =
+    story.latest.state === "discarded" && story.publishedVersionId
+      ? story.publishedVersionId
+      : story.latest.versionId;
+  const read = await stories.getVersion(shownId);
   if (!read.ok) notFound();
   const version = read.value;
   const ids = { storyId, versionId: version.id };
@@ -153,8 +159,11 @@ export async function StoryWorkspace({ storyId, baseline }: { storyId: string; b
         <StateBadge state={version.state} />
         <span className="text-sm text-gray-600">v{version.versionNumber}</span>
       </div>
-      {olderVersionLive && version.state !== "published" && (
-        <p className="rounded bg-green-50 p-3 text-sm">{t.liveVersion}</p>
+      {olderVersionLive && !story.removedAt && (
+        <div className="flex flex-col gap-2 rounded bg-green-50 p-3">
+          <p className="text-sm">{t.liveVersion}</p>
+          <SimpleAction action={removeAction} ids={ids} label={t.remove} tone="danger" />
+        </div>
       )}
       {body}
     </main>

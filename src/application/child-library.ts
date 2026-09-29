@@ -23,11 +23,18 @@ export async function childLibrary(
     stories.flatMap((story) => story.manifest.slots.map((slot) => slot.path)),
     URL_LIFETIME_SECONDS,
   );
-  return stories.map((story) => ({
-    storyId: story.storyId,
-    versionId: story.versionId,
-    isBaseline: story.isBaseline,
-    document: story.document,
-    audio: Object.fromEntries(story.manifest.slots.map((slot) => [slot.key, urls[slot.path]!])),
-  }));
+  // A story missing any clip's audio is left out, so one broken file never blocks the others.
+  return stories.flatMap((story) =>
+    story.manifest.slots.every((slot) => urls[slot.path])
+      ? [
+          {
+            storyId: story.storyId,
+            versionId: story.versionId,
+            isBaseline: story.isBaseline,
+            document: story.document,
+            audio: Object.fromEntries(story.manifest.slots.map((slot) => [slot.key, urls[slot.path]!])),
+          },
+        ]
+      : [],
+  );
 }

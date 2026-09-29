@@ -109,7 +109,7 @@ describe("narration", () => {
       language: "en",
       inputs: { world: "", characters: "", preferences: "", contentRules: "" },
     });
-    await stories.updateVersion(created.versionId, { state: "approved", document });
+    await stories.updateVersion(created.versionId, { state: "approved", document }, "generating");
     return created;
   };
 
@@ -238,5 +238,47 @@ describe("narration", () => {
     const { versionId } = await approvedVersion();
     await startNarration(versionId, d);
     expect(await publishIfComplete(versionId, d)).toBe(false);
+  });
+
+  it("publishes when the last pending clip lands after the parent uploaded the failed one", async () => {
+    const d = deps(synthesizer({ opening: "hard" }));
+    const { storyId, versionId } = await approvedVersion();
+    await startNarration(versionId, d);
+    // Only the first clip runs: it fails, while the other clips are still queued.
+    await runNextJob(runner(d));
+    expect(await state(versionId)).toBe("narration_failed");
+
+    await uploadRecording(versionId, "opening", { audio: fakeMp3(5), durationMs: 130 }, d);
+    expect(await state(versionId)).toBe("narration_failed");
+    await drain(d);
+    expect(await state(versionId)).toBe("published");
+    expect(await publishedPointer(storyId)).toBe(versionId);
+  });
+
+  it("publishes on Retry when every clip already has audio", async () => {
+    const d = deps(synthesizer());
+    const { storyId, versionId } = await approvedVersion();
+    await startNarration(versionId, d);
+    await db.from("jobs").delete().eq("version_id", versionId);
+    for (const slot of allSlots) {
+      await uploadRecording(versionId, slot, { audio: fakeMp3(5), durationMs: 130 }, d);
+    }
+    // As left by the bug this guards against: every clip ready, version still marked failed.
+    await db.from("story_versions").update({ state: "narration_failed", manifest: null }).eq("id", versionId);
+    await db.from("stories").update({ published_version_id: null }).eq("id", storyId);
+
+    await retryNarration(versionId, d);
+    expect(await state(versionId)).toBe("published");
+    expect(await publishedPointer(storyId)).toBe(versionId);
+  });
+
+  it("publishes a version only once, even if two jobs finish it", async () => {
+    const d = deps(synthesizer());
+    const { versionId } = await approvedVersion();
+    await startNarration(versionId, d);
+    await drain(d);
+    expect(await state(versionId)).toBe("published");
+    expect(await publishIfComplete(versionId, d)).toBe(false);
+    expect(await stories.publishVersion(versionId, { slots: [] })).toBe(false);
   });
 });

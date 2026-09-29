@@ -660,6 +660,10 @@ export type Database = {
       };
       is_operator: { Args: never; Returns: boolean };
       owns_story: { Args: { target: string }; Returns: boolean };
+      publish_version: {
+        Args: { new_manifest: Json; target: string };
+        Returns: boolean;
+      };
       trigger_job_sweep: { Args: never; Returns: undefined };
     };
     Enums: {

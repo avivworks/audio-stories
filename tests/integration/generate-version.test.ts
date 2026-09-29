@@ -193,7 +193,7 @@ describe("generation job", () => {
 
   it("does nothing for a version that already left generation", async () => {
     const id = await newVersion();
-    await stories.updateVersion(id, { state: "in_review", document: valid });
+    await stories.updateVersion(id, { state: "in_review", document: valid }, "generating");
     await runNextJob(runner());
     expect(providers.requests).toHaveLength(0);
     const { data } = await admin().from("jobs").select("state").single();

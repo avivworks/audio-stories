@@ -90,4 +90,47 @@ describe("child library (R23, R32)", () => {
     const other = await createParent();
     expect(await library(other, noa)).toEqual([]);
   });
+
+  describe("keeps a broken story out while the rest still play", () => {
+    let child: string;
+    let healthy: { storyId: string; versionId: string };
+
+    beforeAll(async () => {
+      child = await createChild(parent, "Maya");
+      healthy = await story(parent, child);
+    });
+
+    const onlyHealthy = async () =>
+      expect((await library(parent, child)).map((s) => s.storyId)).toEqual([healthy.storyId]);
+
+    it("skips a story whose stored document does not match the schema", async () => {
+      const { versionId } = await story(parent, child);
+      await db
+        .from("story_versions")
+        .update({ document: { schemaVersion: 1, shape: "linear" } })
+        .eq("id", versionId);
+      await onlyHealthy();
+    });
+
+    it("skips a story whose stored manifest does not match the schema", async () => {
+      const { versionId } = await story(parent, child);
+      await db
+        .from("story_versions")
+        .update({ manifest: { slots: [{ key: "part1" }] } })
+        .eq("id", versionId);
+      await onlyHealthy();
+    });
+
+    it("skips a story with a missing audio file", async () => {
+      const { storyId, versionId } = await story(parent, child);
+      await db.storage.from("story-audio").remove([`stories/${storyId}/versions/${versionId}/part2.mp3`]);
+      await onlyHealthy();
+    });
+
+    it("skips a story whose pointed-at version is no longer published", async () => {
+      const { versionId } = await story(parent, child);
+      await db.from("story_versions").update({ state: "in_review" }).eq("id", versionId);
+      await onlyHealthy();
+    });
+  });
 });

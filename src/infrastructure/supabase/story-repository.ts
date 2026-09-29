@@ -209,22 +209,12 @@ export class SupabaseStoryRepository implements StoryRepository {
   }
 
   async publishVersion(versionId: string, manifest: Manifest) {
-    const { data, error } = await this.db
-      .from("story_versions")
-      .update({
-        state: "published",
-        manifest: manifest as unknown as Json,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", versionId)
-      .select("story_id")
-      .single();
+    const { data, error } = await this.db.rpc("publish_version", {
+      target: versionId,
+      new_manifest: manifest as unknown as Json,
+    });
     if (error) throw new Error(`Could not publish version: ${error.message}`);
-    const { error: storyError } = await this.db
-      .from("stories")
-      .update({ published_version_id: versionId, removed_at: null })
-      .eq("id", data.story_id);
-    if (storyError) throw new Error(`Could not point story at published version: ${storyError.message}`);
+    return data;
   }
 
   async getChildForVersion(versionId: string) {
@@ -243,8 +233,9 @@ export class SupabaseStoryRepository implements StoryRepository {
   async updateVersion(
     versionId: string,
     changes: { state?: VersionState; document?: StoryDocument; failure?: unknown; inputs?: StoryInputs },
+    expectedState: VersionState,
   ) {
-    const { error } = await this.db
+    const { data, error } = await this.db
       .from("story_versions")
       .update({
         ...(changes.state !== undefined && { state: changes.state }),
@@ -253,7 +244,10 @@ export class SupabaseStoryRepository implements StoryRepository {
         ...(changes.inputs !== undefined && { inputs: changes.inputs as unknown as Json }),
         updated_at: new Date().toISOString(),
       })
-      .eq("id", versionId);
+      .eq("id", versionId)
+      .eq("state", expectedState)
+      .select("id");
     if (error) throw new Error(`Could not update version: ${error.message}`);
+    return data.length > 0;
   }
 }
