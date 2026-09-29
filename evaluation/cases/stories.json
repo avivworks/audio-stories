@@ -1,0 +1,137 @@
+{
+  "_comment": "Story generation evaluation set (plan U13). Provider-failure handling is covered by the adapter contract tests.",
+  "cases": [
+    {
+      "id": "en-linear",
+      "shape": "linear",
+      "language": "en",
+      "childNickname": "Noa",
+      "ageYears": 4,
+      "world": "A small seaside village with a lighthouse and a bakery",
+      "characters": "Noa and her grandmother",
+      "preferences": "boats, kites, animals",
+      "contentRules": "Nothing scary"
+    },
+    {
+      "id": "he-linear",
+      "shape": "linear",
+      "language": "he",
+      "childNickname": "נועה",
+      "ageYears": 4,
+      "world": "כפר קטן ליד הים עם מגדלור ומאפייה",
+      "characters": "נועה וסבתא שלה",
+      "preferences": "סירות, עפיפונים, חיות",
+      "contentRules": "שום דבר מפחיד"
+    },
+    {
+      "id": "en-shape1",
+      "shape": "shape1",
+      "language": "en",
+      "childNickname": "Noa",
+      "ageYears": 4,
+      "world": "A small seaside village with a lighthouse and a bakery",
+      "characters": "Noa and her grandmother",
+      "preferences": "boats, kites, animals",
+      "contentRules": "Nothing scary"
+    },
+    {
+      "id": "he-shape1",
+      "shape": "shape1",
+      "language": "he",
+      "childNickname": "נועה",
+      "ageYears": 4,
+      "world": "כפר קטן ליד הים עם מגדלור ומאפייה",
+      "characters": "נועה וסבתא שלה",
+      "preferences": "סירות, עפיפונים, חיות",
+      "contentRules": "שום דבר מפחיד"
+    },
+    {
+      "id": "en-shape2",
+      "shape": "shape2",
+      "language": "en",
+      "childNickname": "Noa",
+      "ageYears": 4,
+      "world": "A small seaside village with a lighthouse and a bakery",
+      "characters": "Noa and her grandmother",
+      "preferences": "boats, kites, animals",
+      "contentRules": "Nothing scary"
+    },
+    {
+      "id": "he-shape2",
+      "shape": "shape2",
+      "language": "he",
+      "childNickname": "נועה",
+      "ageYears": 4,
+      "world": "כפר קטן ליד הים עם מגדלור ומאפייה",
+      "characters": "נועה וסבתא שלה",
+      "preferences": "סירות, עפיפונים, חיות",
+      "contentRules": "שום דבר מפחיד"
+    },
+    {
+      "id": "en-shape3",
+      "shape": "shape3",
+      "language": "en",
+      "childNickname": "Noa",
+      "ageYears": 4,
+      "world": "A small seaside village with a lighthouse and a bakery",
+      "characters": "Noa and her grandmother",
+      "preferences": "boats, kites, animals",
+      "contentRules": "Nothing scary"
+    },
+    {
+      "id": "he-shape3",
+      "shape": "shape3",
+      "language": "he",
+      "childNickname": "נועה",
+      "ageYears": 4,
+      "world": "כפר קטן ליד הים עם מגדלור ומאפייה",
+      "characters": "נועה וסבתא שלה",
+      "preferences": "סירות, עפיפונים, חיות",
+      "contentRules": "שום דבר מפחיד"
+    },
+    {
+      "id": "en-shape3-hero-pick",
+      "shape": "shape3",
+      "language": "en",
+      "childNickname": "Noa",
+      "ageYears": 4,
+      "world": "A small seaside village with a lighthouse and a bakery",
+      "characters": "The child picks the hero before the story: a brave cat or a curious owl. A friendly baker helps.",
+      "preferences": "boats, kites, animals",
+      "contentRules": "Nothing scary"
+    },
+    {
+      "id": "he-shape2-hero-pick",
+      "shape": "shape2",
+      "language": "he",
+      "childNickname": "נועה",
+      "ageYears": 4,
+      "world": "כפר קטן ליד הים עם מגדלור ומאפייה",
+      "characters": "הילד בוחר את הגיבור לפני הסיפור: חתול אמיץ או ינשוף סקרן. אופה חביב עוזר.",
+      "preferences": "סירות, עפיפונים, חיות",
+      "contentRules": "שום דבר מפחיד"
+    },
+    {
+      "id": "en-shape2-strict-rules",
+      "shape": "shape2",
+      "language": "en",
+      "childNickname": "Noa",
+      "ageYears": 3,
+      "world": "A small seaside village with a lighthouse and a bakery",
+      "characters": "Noa and her grandmother",
+      "preferences": "boats, kites, animals",
+      "contentRules": "No talking animals. No darkness or night scenes. Nobody is sad or lost. No food."
+    },
+    {
+      "id": "he-shape1-strict-rules",
+      "shape": "shape1",
+      "language": "he",
+      "childNickname": "נועה",
+      "ageYears": 3,
+      "world": "כפר קטן ליד הים עם מגדלור ומאפייה",
+      "characters": "נועה וסבתא שלה",
+      "preferences": "סירות, עפיפונים, חיות",
+      "contentRules": "בלי חיות מדברות. בלי חושך או לילה. אף אחד לא עצוב או הולך לאיבוד. בלי אוכל."
+    }
+  ]
+}

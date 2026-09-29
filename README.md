@@ -1,6 +1,6 @@
-# audio-stories
+# Audio Stories
 
-Software-first MVP for a parent-controlled children's audio storytelling product.
+A parent-controlled, AI-generated interactive audio story MVP for children aged about 3–6.
 
 ## Source of truth
 
@@ -12,26 +12,50 @@ Chat history, uploaded files, model memory, local notes, and external model outp
 
 ## Start here
 
-- [Project Workplan](docs/PROJECT_WORKPLAN.md)
-- [Project Status](docs/STATUS.md)
-- [Approved Decisions](docs/DECISIONS.md)
-
-## Current delivery
-
-**Week 1 — D1: Product Contract**
-
-Still to finalize:
-
-- End-to-end Parent Journey
-- End-to-end Child Journey
-- Kill List
-- PRD
-- MVP Scope document
-
-See [Project Status](docs/STATUS.md) for the current authoritative state.
+- [Project Status](docs/STATUS.md) — the current authoritative state.
+- [Project Workplan](docs/PROJECT_WORKPLAN.md) — the delivery plan.
+- [PRD](docs/PRD.md) — the product.
+- [MVP Scope](docs/MVP_SCOPE.md) — what is in and out.
+- [Architecture](docs/ARCHITECTURE.md) and [Decisions](docs/DECISIONS.md) — how it is built and why.
+- [Data Model](docs/DATA_MODEL.md) — the story schema and entities.
+- `docs/plans/` — plans and task specs.
 
 ## Working rule
 
 At the start of every non-trivial session, project status should be reconstructed from this repository before substantial planning, research, or implementation begins.
 
 Any material change to product scope, architecture, acceptance criteria, or approved decisions must be explicitly recorded here.
+
+## Setup
+
+Requires Node 22 or later and a Docker engine (OrbStack, Docker Desktop or Colima) for local Supabase.
+
+```bash
+npm install
+supabase start
+```
+
+Copy `.env.example` to `.env.local` and fill the Supabase values from `supabase status`. Then run the app with canned stories and silent audio (no AI keys needed):
+
+```bash
+AI_PROVIDERS=fixture npm run dev
+```
+
+Invite yourself (emails arrive in Mailpit at http://127.0.0.1:54324):
+
+```bash
+node --env-file=.env.local --experimental-strip-types scripts/invite-parent.ts you@example.com --operator
+```
+
+Operating and deploying the pilot: `docs/RUNBOOK.md`.
+
+## Commands
+
+| Command                      | What it does                                                                         |
+| ---------------------------- | ------------------------------------------------------------------------------------ |
+| `npm run check`              | Format check, lint (including layer boundaries), type-check, unit and contract tests |
+| `npm run test:integration`   | Database and job tests against local Supabase                                        |
+| `npm run test:e2e`           | Browser end-to-end tests (Playwright)                                                |
+| `npm run test:live`          | Opt-in live checks against real AI providers (needs API keys; costs credits)         |
+| `npm run benchmark:generate` | Render the narration benchmark clips (needs TTS keys; costs credits)                 |
+| `npm run eval`               | Live story-generation evaluation                                                     |

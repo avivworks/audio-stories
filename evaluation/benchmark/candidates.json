@@ -1,0 +1,5 @@
+{
+  "_comment": "Candidate voices per language as provider:voiceId[:model]. Fill in real voice ids, then run `npm run benchmark:generate`. Test at least two providers for English (workplan section 13).",
+  "en": [],
+  "he": []
+}
