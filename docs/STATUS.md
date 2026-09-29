@@ -1,63 +1,37 @@
 # Project Status
 
-**Last updated:** 2026-09-24  
-**Current phase:** Week 1 — Foundation  
-**Current delivery:** D1 — Product Contract  
-**Repository status:** Source-of-truth baseline established
+**Last updated:** 2026-09-29
+**Current phase:** Week 4, stabilization and pilot readiness (built; not yet run on real providers)
+**Current plan:** [MVP Run-Readiness Plan](plans/2026-09-29-001-mvp-run-readiness-plan.md)
+**Source of truth:** the MVP plan (`docs/plans/2026-09-28-1318-feat-audio-story-mvp-plan.md`) and `docs/DECISIONS.md`
 
 ## Current state
 
-The repository is now the sole authoritative source for approved project scope, decisions, architecture, implementation, tests, and project status.
-
-Conversation history, uploaded files, local notes, and model memory may be used as working context, but they are not authoritative unless the relevant decision or artifact is reflected in this repository.
+The MVP is built, reviewed and merged to `main`. It has been tested only with fixture providers (canned stories, silent audio); nothing has run against a real LLM or TTS provider yet.
 
 ## Completed
 
-- Repository created.
-- Permanent product boundaries documented.
-- MVP scope and exclusions documented.
-- Architecture principles documented.
-- Agent operating model documented.
-- Research and reuse-before-invent principles documented.
-- Four-week delivery plan documented.
-- English-first and lightweight Hebrew MVP strategy documented.
-- Repository source-of-truth policy documented.
+- **D1–D3 (product, domain and architecture contracts):** the MVP plan's Product Contract, `PRD.md`, `MVP_SCOPE.md`, `DATA_MODEL.md`, `ARCHITECTURE.md`, `DECISIONS.md`.
+- **D5 (technical skeleton):** Next.js + Supabase, CI checks, migrations.
+- **D7–D12:** LLM port with an Anthropic adapter, structured generation with rule checks and a separate safety review, parent create/review/edit/regenerate/approve flow, story lifecycle, TTS adapters (ElevenLabs, Google), audio storage and publishing.
+- **D14–D16:** child mode (full-screen browser mode with picture cards, narrated picks and choices, parent gate), bounded branching shapes.
+- **D19–D21:** multi-reviewer code review with all findings fixed; failure handling for malformed output, provider outage, TTS failure and invalid state.
+- Pilot tools: baseline stories, family tags, metrics and CSV export, narration benchmark sessions, story-generation evaluation set.
+- **LLM provider research:** two independent reports and a synthesis (`docs/research/llm-selection/`); decision T-17.
 
 ## In progress
 
-### D1 — Product Contract
+Phase 0 of the run-readiness plan: model configuration, time safety, per-call logging, live smoke tests, the OpenAI adapter (T-18), and the bake-off harness.
 
-Required outputs:
+## Not yet done
 
-- PRD.
-- Permanent boundaries.
-- MVP scope.
-- Kill List.
-- End-to-end parent journey.
-- End-to-end child journey.
-
-Current state:
-
-- Permanent boundaries: documented.
-- MVP scope: documented.
-- Product objective: documented.
-- Parent journey: not yet finalized.
-- Child journey: not yet finalized.
-- Kill List: not yet finalized.
-- PRD: not yet finalized.
-
-## Not started
-
-- D2 — Domain contract.
-- D3 — Architecture contract.
-- D4 — Research setup.
-- D5 — Technical skeleton.
-- D6 — Narration research package.
-
-## Current gate
-
-D1 is complete only when each critical step in the parent and child flows has a clear owner or system action and no critical flow remains ambiguous.
+- **Week 2 exit gate:** a parent creating, approving and playing a _real_ generated story. This needs API keys.
+- **D6/D13/D22:** the narration benchmark with children and the voice choice per language.
+- **D18/D23:** the evaluation and bake-off run against real models.
+- **D17:** the independent QA pass (a separate QA agent, D-15).
+- **D24/D25:** deployment and the pilot build.
+- Legal and privacy review of provider terms and child data handling.
 
 ## Next recommended step
 
-Define and approve the end-to-end Parent Journey and Child Journey, then derive the D1 Kill List and PRD from those approved flows.
+Finish Phase 0. Then, with an Anthropic API key, run the first live story end to end (plan Phase 1).

@@ -48,7 +48,7 @@ Not done yet: it needs the Product Owner's Vercel and Supabase accounts and appr
   ```sql
   select id, kind, state, attempts, run_after, last_error from jobs where state <> 'succeeded' order by created_at desc;
   ```
-  To force an immediate retry: `update jobs set run_after = now() where id = <id>;`. A job left `running` after a crash is reclaimed when its 10-minute lease expires.
+  To force an immediate retry: `update jobs set run_after = now() where id = <id>;`. A job left `running` after a crash is reclaimed when its 5-minute lease expires, and gives up after its attempt limit.
 - **Generation failed.** The parent sees the reason and a "Try again" button. Repeated rule or review failures usually mean the parent's inputs conflict with the rules; check the failure reasons on the version.
 - **Narration failed.** The parent sees which parts failed and can retry or upload an MP3 for those parts.
 - **A provider is down.** Generation and narration jobs wait and retry; nothing reaches the child unapproved or half-narrated.
