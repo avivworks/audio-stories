@@ -1,7 +1,7 @@
 import type { Result } from "@/domain/shared/result";
 import type { AgeYears } from "@/schemas/profile";
 import type { Language, ShapeId, StoryDocument } from "@/schemas/story/v1/story";
-import type { ProviderFailure, ValidationFailure } from "./errors";
+import type { CallOptions, ProviderFailure, ValidationFailure } from "./errors";
 
 // Everything a provider may see about a story request; nothing else about the child (plan R29).
 export interface StoryRequest {
@@ -19,5 +19,8 @@ export interface StoryRequest {
 
 export interface StoryGenerator {
   // Returns a document that already matches the story schema; story rules are checked by the caller.
-  generate(request: StoryRequest): Promise<Result<StoryDocument, ProviderFailure | ValidationFailure>>;
+  generate(
+    request: StoryRequest,
+    options?: CallOptions,
+  ): Promise<Result<StoryDocument, ProviderFailure | ValidationFailure>>;
 }

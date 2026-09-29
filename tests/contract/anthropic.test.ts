@@ -7,6 +7,7 @@ import {
   type ParseMessages,
 } from "@/infrastructure/llm/anthropic/adapter";
 import type { StoryRequest } from "@/interfaces/story-generator";
+import type { LlmCallRecord } from "@/infrastructure/llm/telemetry";
 import { StoryDocumentSchema, type StoryDocument } from "@/schemas/story/v1/story";
 import * as raw from "../unit/story/fixtures/stories";
 import { hebrewShape1 } from "./fixtures/hebrew";
@@ -73,8 +74,10 @@ function harness(): AiAdapterHarness & { client: ReturnType<typeof fakeClient> }
   const client = fakeClient();
   return {
     client,
-    generator: () => new AnthropicStoryGenerator(client.parse, "claude-opus-5"),
-    reviewer: () => new AnthropicContentReviewer(client.parse, "claude-opus-5"),
+    generator: () =>
+      new AnthropicStoryGenerator(client.parse, { model: "claude-opus-5-5", effort: "medium" }, () => {}),
+    reviewer: () =>
+      new AnthropicContentReviewer(client.parse, { model: "claude-sonnet-5-5", effort: "low" }, () => {}),
     succeedWith: (story) => client.respond(toProviderStory(story)),
     succeedWithout: (story, slot) => {
       const output = toProviderStory(story);
@@ -100,7 +103,7 @@ describe("AnthropicStoryGenerator request", () => {
       betas: string[];
       output_config: { format: { schema: { properties: { segments: { required: string[] } } } } };
     };
-    expect(params.model).toBe("claude-opus-5");
+    expect(params.model).toBe("claude-opus-5-5");
     expect(params.fallbacks).toBe("default");
     expect(params.betas).toContain("server-side-fallback-2026-07-01");
     expect(params.output_config.format.schema.properties.segments.required.sort()).toEqual(
@@ -123,5 +126,78 @@ describe("AnthropicStoryGenerator request", () => {
     h.succeedWith(shape1Story);
     await h.generator().generate({ ...request(shape1Story), note: "Make the ending funnier" });
     expect(JSON.stringify(h.client.calls[0])).toContain("Make the ending funnier");
+  });
+});
+
+describe("Anthropic call settings and telemetry", () => {
+  // A parse stub that records the request options and answers like the API would.
+  function stub(answer: () => Promise<unknown>) {
+    const sent: { params: Record<string, unknown>; options: { signal?: AbortSignal } }[] = [];
+    const parse = (async (params: Record<string, unknown>, options: { signal?: AbortSignal }) => {
+      sent.push({ params, options });
+      return answer();
+    }) as unknown as ParseMessages;
+    return { parse, sent };
+  }
+  const records: LlmCallRecord[] = [];
+  const observe = (record: LlmCallRecord) => void records.push(record);
+
+  it("sends the role's effort and the caller's abort signal", async () => {
+    const { parse, sent } = stub(async () => ({
+      stop_reason: "end_turn",
+      parsed_output: toProviderStory(shape1Story),
+      model: "claude-opus-5-5",
+      usage: { input_tokens: 1200, output_tokens: 3400 },
+      content: [],
+    }));
+    const signal = new AbortController().signal;
+    const writer = new AnthropicStoryGenerator(
+      parse,
+      { model: "claude-opus-5-5", effort: "medium" },
+      observe,
+    );
+    await writer.generate(request(shape1Story), { signal });
+    const params = sent[0]!.params as { output_config: { effort?: string } };
+    expect(params.output_config.effort).toBe("medium");
+    expect(sent[0]!.options.signal).toBe(signal);
+  });
+
+  it("records the served model, outcome and token counts of every call", async () => {
+    records.length = 0;
+    const { parse } = stub(async () => ({
+      stop_reason: "refusal",
+      stop_details: { type: "refusal", category: "general_harms" },
+      parsed_output: null,
+      model: "claude-opus-5",
+      usage: { input_tokens: 900, output_tokens: 0 },
+      content: [],
+    }));
+    const reviewer = new AnthropicContentReviewer(
+      parse,
+      { model: "claude-sonnet-5-5", effort: "low" },
+      observe,
+    );
+    await reviewer.review(shape1Story, { ageYears: 4, contentRules: "" });
+    expect(records[0]).toMatchObject({
+      role: "reviewer",
+      provider: "anthropic",
+      requestedModel: "claude-sonnet-5-5",
+      servedModel: "claude-opus-5",
+      outcome: "refused",
+      refusalCategory: "general_harms",
+      inputTokens: 900,
+      outputTokens: 0,
+    });
+  });
+
+  it("reports a call cut short by the job's deadline as a retryable failure", async () => {
+    records.length = 0;
+    const { parse } = stub(async () => {
+      throw new Anthropic.APIUserAbortError();
+    });
+    const writer = new AnthropicStoryGenerator(parse, { model: "claude-opus-5-5" }, observe);
+    const result = await writer.generate(request(shape1Story));
+    expect(result).toMatchObject({ ok: false, error: { kind: "provider", retryable: true } });
+    expect(records[0]).toMatchObject({ outcome: "error", servedModel: null });
   });
 });

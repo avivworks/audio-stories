@@ -1,8 +1,13 @@
 import type { Job, JobKind, JobQueue } from "@/interfaces/repositories";
 import { RetryableJobError } from "./errors";
 
+// When the current invocation must be done by (epoch ms), if the runner knows it.
+export interface RunContext {
+  deadline?: number;
+}
+
 export interface JobHandler {
-  run(job: Job): Promise<void>;
+  run(job: Job, context: RunContext): Promise<void>;
   // Called once when a job fails for good, so the handler can record it on the story.
   giveUp(job: Job, message: string): Promise<void>;
 }
@@ -21,7 +26,7 @@ const LEASE_SECONDS = 300;
 export const retryDelaySeconds = (attempt: number) => 30 * 2 ** Math.max(0, attempt - 1);
 
 // Runs one job if one is ready. Returns false when the queue had nothing ready.
-export async function runNextJob(deps: RunnerDeps): Promise<boolean> {
+export async function runNextJob(deps: RunnerDeps, context: RunContext = {}): Promise<boolean> {
   const job = await deps.queue.claim(LEASE_SECONDS);
   if (!job) return false;
   const handler = deps.handlers[job.kind];
@@ -32,7 +37,7 @@ export async function runNextJob(deps: RunnerDeps): Promise<boolean> {
     return true;
   }
   try {
-    await handler.run(job);
+    await handler.run(job, context);
     await deps.queue.succeed(job.id);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
@@ -56,11 +61,12 @@ async function giveUp(deps: RunnerDeps, handler: JobHandler, job: Job, message: 
   await deps.queue.fail(job.id, message);
 }
 
-// Runs ready jobs until the queue is idle or the time budget is spent.
-export async function runJobs(deps: RunnerDeps, budgetMs: number): Promise<number> {
+// Runs ready jobs until the queue is idle or the claim budget is spent. Each job gets the
+// invocation's hard deadline so it can stop cleanly instead of being killed.
+export async function runJobs(deps: RunnerDeps, budgetMs: number, context: RunContext = {}): Promise<number> {
   const now = deps.now ?? Date.now;
-  const deadline = now() + budgetMs;
+  const stopClaiming = now() + budgetMs;
   let processed = 0;
-  while (now() < deadline && (await runNextJob(deps))) processed++;
+  while (now() < stopClaiming && (await runNextJob(deps, context))) processed++;
   return processed;
 }

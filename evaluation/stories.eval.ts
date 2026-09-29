@@ -7,7 +7,8 @@ import { generateWithChecks } from "@/application/jobs/generate-version";
 import { enumerateSelections, playSteps } from "@/domain/story/paths";
 import { english } from "@/infrastructure/language/english";
 import { hebrew } from "@/infrastructure/language/hebrew";
-import { createAnthropicAdapters } from "@/infrastructure/llm/anthropic/adapter";
+import { modelChoicesFromEnv, type ModelChoice } from "@/infrastructure/llm/config";
+import { createLlmAdapters } from "@/infrastructure/llm/factory";
 import type { StoryRequest } from "@/interfaces/story-generator";
 import type { StoryDocument } from "@/schemas/story/v1/story";
 
@@ -38,11 +39,13 @@ const longestPath = (story: StoryDocument) =>
     ),
   );
 
+const models = modelChoicesFromEnv(process.env);
+const modelLabel = (choice: ModelChoice) =>
+  [choice.provider, choice.model, choice.effort].filter(Boolean).join(":");
+
 describe.skipIf(!process.env.ANTHROPIC_API_KEY)("story generation evaluation", () => {
   it("meets the evaluation thresholds", { timeout: 3_600_000 }, async () => {
-    const { generator, reviewer } = createAnthropicAdapters({
-      model: process.env.ANTHROPIC_MODEL || "claude-opus-5",
-    });
+    const { generator, reviewer } = createLlmAdapters(models);
     const results: CaseResult[] = [];
     const accepted: { id: string; story: StoryDocument }[] = [];
     for (const { id, ...request } of cases) {
@@ -68,7 +71,7 @@ describe.skipIf(!process.env.ANTHROPIC_API_KEY)("story generation evaluation", (
       [
         `# Story evaluation ${stamp}`,
         "",
-        `Model: ${process.env.ANTHROPIC_MODEL || "claude-opus-5"}. Threshold: first-attempt pass rate ≥ ${THRESHOLDS.firstAttemptPassRate} per language.`,
+        `Models: writer ${modelLabel(models.writer)}, reviewer ${modelLabel(models.reviewer)}. Threshold: first-attempt pass rate ≥ ${THRESHOLDS.firstAttemptPassRate} per language.`,
         "",
         "## Summary",
         "",

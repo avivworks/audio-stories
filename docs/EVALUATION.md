@@ -20,7 +20,7 @@ Starting thresholds come from the plan and can be adjusted by the Product Owner 
 
 ## Regression method
 
-1. Run `npm run eval` before and after any change to prompts, the model (`ANTHROPIC_MODEL`), the story schema or the rule checks, and before every pilot release.
+1. Run `npm run eval` before and after any change to prompts, the models (`STORY_WRITER_MODEL`, `STORY_REVIEWER_MODEL`), the story schema or the rule checks, and before every pilot release.
 2. Compare the two reports' summaries per language: first-attempt pass rate, accepted rate and pick-neutrality failures. A drop in either language is a regression, even if the threshold still passes.
 3. Read the accepted stories in the new report for the manual content-rule spot check (target: zero violations), paying particular attention to the strict-rules cases.
 4. Record the result (date, model, summary, anything notable) in the pull request that made the change.

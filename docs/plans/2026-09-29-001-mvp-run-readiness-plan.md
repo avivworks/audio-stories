@@ -68,13 +68,13 @@ Both researchers reached this conclusion independently. The code's current defau
 
 | # | Item | Size |
 | --- | --- | --- |
-| E1 | **Model configuration:** separate writer/reviewer model and effort settings (`ANTHROPIC_MODEL`, `ANTHROPIC_REVIEW_MODEL`, `ANTHROPIC_EFFORT`, `ANTHROPIC_REVIEW_EFFORT`), explicit effort on each call, new defaults, `.env.example` and runbook updated | Small |
-| E2 | **Time safety:** per-call timeout (about 110 s) with 1 SDK retry, skip the automatic rewrite when too little time is left (fail with a retryable reason instead), shorten the runner's claim window to about 30 s | Small |
-| E3 | **Call logging:** for every model call, record model served, stop reason, refusal category, tokens and seconds, so the live run produces evidence | Small |
-| E4 | **Live smoke test update:** `npm run test:live` checks the chosen models accept the exact request shape (structured output, fallback beta, effort) | Small |
+| E1 | ✅ **Model configuration:** `STORY_WRITER_MODEL` / `STORY_REVIEWER_MODEL` as `provider:model[:effort]`, explicit effort on each call, new defaults, `.env.example` and runbook updated | Small |
+| E2 | ✅ **Time safety:** each call is cut off at the job's deadline (15 s before the route limit), with a 120 s client timeout and 1 SDK retry as backstop; when too little time is left for the automatic rewrite, the job is handed back and re-run with a fresh budget; claim window shortened to 30 s | Small |
+| E3 | ✅ **Call logging:** for every model call, record model served, stop reason, refusal category, tokens and seconds, so the live run produces evidence | Small |
+| E4 | ✅ **Live smoke test update:** `npm run test:live` checks the chosen models accept the exact request shape (structured output, fallback beta, effort) | Small |
 | E5 | **Bake-off harness:** run the synthesis section 4 brief set (60 briefs × 3 samples) through the real pipeline per configuration, render the audio for listening tests, and report schema, rule, timing and cost metrics | Medium |
 | E6 | **Seeded safety set:** about 15 bad and 15 benign-but-tense stories (both languages) for the reviewer check | Small |
-| E7 | **Docs:** rewrite `docs/STATUS.md` to the real state; fix the runbook's stale "10-minute lease" (now 5); record decisions in `docs/DECISIONS.md` | Small |
+| E7 | ✅ **Docs:** rewrite `docs/STATUS.md` to the real state; fix the runbook's stale "10-minute lease" (now 5); record decisions in `docs/DECISIONS.md` | Small |
 | E8 | Child library card polish, only if Decision 5 says so | Small |
 | E9 | **OpenAI adapter** (GPT-6.1 Sol) behind the existing ports: bake-off challenger and production failover | 1–3 days |
 

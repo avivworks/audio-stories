@@ -4,7 +4,7 @@ import { z } from "zod";
 import { err, ok, type Result } from "@/domain/shared/result";
 import { SHAPES, promptKeys, segmentKeys } from "@/domain/story/shapes";
 import type { ContentReviewer, ReviewContext, ReviewVerdict } from "@/interfaces/content-reviewer";
-import type { ProviderFailure, ValidationFailure } from "@/interfaces/errors";
+import type { CallOptions, ProviderFailure, ValidationFailure } from "@/interfaces/errors";
 import type { StoryGenerator, StoryRequest } from "@/interfaces/story-generator";
 import { ICON_KEYS } from "@/schemas/story/v1/icons";
 import { StoryDocumentSchema, type ShapeId, type StoryDocument } from "@/schemas/story/v1/story";
@@ -14,6 +14,8 @@ import {
   reviewUserPrompt,
   storyUserPrompt,
 } from "../prompts/story";
+import type { ModelChoice } from "../config";
+import { logCall, type CallObserver, type LlmCallRecord } from "../telemetry";
 
 export type ParseMessages = Anthropic["beta"]["messages"]["parse"];
 
@@ -55,32 +57,34 @@ export const toProviderStory = (story: StoryDocument): ProviderStory => ({
 
 const VerdictSchema = z.object({ approved: z.boolean(), reasons: z.array(z.string()) });
 
+// Stops one call from outliving the job: calls normally carry a deadline-based signal as well.
+const CLIENT_TIMEOUT_MS = 120_000;
+
+type Choice = Pick<ModelChoice, "model" | "effort">;
+
 export class AnthropicStoryGenerator implements StoryGenerator {
   constructor(
     private readonly parse: ParseMessages,
-    private readonly model: string,
+    private readonly choice: Choice,
+    private readonly observe: CallObserver = logCall,
   ) {}
 
-  async generate(request: StoryRequest): Promise<Result<StoryDocument, ProviderFailure | ValidationFailure>> {
+  async generate(
+    request: StoryRequest,
+    options: CallOptions = {},
+  ): Promise<Result<StoryDocument, ProviderFailure | ValidationFailure>> {
     const schema = providerStorySchema(request.shape);
-    let message;
-    try {
-      message = await this.parse({
-        model: this.model,
-        max_tokens: MAX_TOKENS,
-        betas: [FALLBACK_BETA],
-        fallbacks: "default",
+    const sent = await send(
+      this.parse,
+      { role: "writer", choice: this.choice, observe: this.observe, signal: options.signal },
+      {
         system: STORY_SYSTEM_PROMPT,
         messages: [{ role: "user", content: storyUserPrompt(request) }],
-        output_config: { format: betaZodOutputFormat(schema) },
-      });
-    } catch (error) {
-      return err(toFailure(error));
-    }
-
-    const stop = stopFailure(message.stop_reason);
-    if (stop) return err(stop);
-    const output = schema.safeParse(message.parsed_output);
+        format: betaZodOutputFormat(schema),
+      },
+    );
+    if (!sent.ok) return sent;
+    const output = schema.safeParse(sent.value.parsed_output);
     if (!output.success)
       return err(validation("The story did not match the requested structure", output.error));
 
@@ -105,30 +109,26 @@ export class AnthropicStoryGenerator implements StoryGenerator {
 export class AnthropicContentReviewer implements ContentReviewer {
   constructor(
     private readonly parse: ParseMessages,
-    private readonly model: string,
+    private readonly choice: Choice,
+    private readonly observe: CallObserver = logCall,
   ) {}
 
   async review(
     story: StoryDocument,
     context: ReviewContext,
+    options: CallOptions = {},
   ): Promise<Result<ReviewVerdict, ProviderFailure>> {
-    let message;
-    try {
-      message = await this.parse({
-        model: this.model,
-        max_tokens: MAX_TOKENS,
-        betas: [FALLBACK_BETA],
-        fallbacks: "default",
+    const sent = await send(
+      this.parse,
+      { role: "reviewer", choice: this.choice, observe: this.observe, signal: options.signal },
+      {
         system: REVIEW_SYSTEM_PROMPT,
         messages: [{ role: "user", content: reviewUserPrompt(story, context) }],
-        output_config: { format: betaZodOutputFormat(VerdictSchema) },
-      });
-    } catch (error) {
-      return err(asProviderFailure(toFailure(error)));
-    }
-    const stop = stopFailure(message.stop_reason);
-    if (stop) return err(asProviderFailure(stop));
-    const verdict = VerdictSchema.safeParse(message.parsed_output);
+        format: betaZodOutputFormat(VerdictSchema),
+      },
+    );
+    if (!sent.ok) return err(asProviderFailure(sent.error));
+    const verdict = VerdictSchema.safeParse(sent.value.parsed_output);
     if (!verdict.success) {
       return err({
         kind: "provider",
@@ -141,14 +141,80 @@ export class AnthropicContentReviewer implements ContentReviewer {
   }
 }
 
-// Builds both adapters on one SDK client. The key comes from ANTHROPIC_API_KEY unless given.
-export function createAnthropicAdapters(options: { model: string; apiKey?: string }) {
-  const client = new Anthropic(options.apiKey ? { apiKey: options.apiKey } : {});
-  const parse = client.beta.messages.parse.bind(client.beta.messages) as ParseMessages;
-  return {
-    generator: new AnthropicStoryGenerator(parse, options.model),
-    reviewer: new AnthropicContentReviewer(parse, options.model),
-  };
+// One SDK client for every Anthropic role. The key comes from ANTHROPIC_API_KEY unless given.
+// One quick SDK retry covers brief overloads; longer outages are retried by the job queue.
+export function anthropicParse(apiKey?: string): ParseMessages {
+  const client = new Anthropic({ ...(apiKey && { apiKey }), timeout: CLIENT_TIMEOUT_MS, maxRetries: 1 });
+  return client.beta.messages.parse.bind(client.beta.messages) as ParseMessages;
+}
+
+type ParsedMessage = Awaited<ReturnType<ParseMessages>>;
+
+// Sends one structured request, records the call, and turns stop reasons and SDK errors into failures.
+async function send(
+  parse: ParseMessages,
+  call: {
+    role: LlmCallRecord["role"];
+    choice: Choice;
+    observe: CallObserver;
+    signal: AbortSignal | undefined;
+  },
+  body: {
+    system: string;
+    messages: { role: "user"; content: string }[];
+    format: ReturnType<typeof betaZodOutputFormat>;
+  },
+): Promise<Result<ParsedMessage, ProviderFailure | ValidationFailure>> {
+  const started = Date.now();
+  const record = (fields: Partial<LlmCallRecord>) =>
+    call.observe({
+      role: call.role,
+      provider: "anthropic",
+      requestedModel: call.choice.model,
+      servedModel: null,
+      outcome: "error",
+      refusalCategory: null,
+      inputTokens: null,
+      outputTokens: null,
+      ms: Date.now() - started,
+      ...fields,
+    });
+
+  let message: ParsedMessage;
+  try {
+    message = await parse(
+      {
+        model: call.choice.model,
+        max_tokens: MAX_TOKENS,
+        betas: [FALLBACK_BETA],
+        fallbacks: "default",
+        system: body.system,
+        messages: body.messages,
+        output_config: { ...(call.choice.effort && { effort: call.choice.effort }), format: body.format },
+      },
+      { signal: call.signal },
+    );
+  } catch (error) {
+    const failure = toFailure(error);
+    record({ error: failure.message });
+    return err(failure);
+  }
+
+  const stop = stopFailure(message.stop_reason);
+  record({
+    servedModel: message.model ?? null,
+    outcome:
+      message.stop_reason === "refusal"
+        ? "refused"
+        : message.stop_reason === "max_tokens"
+          ? "truncated"
+          : "ok",
+    refusalCategory:
+      (message as { stop_details?: { category?: string | null } | null }).stop_details?.category ?? null,
+    inputTokens: message.usage?.input_tokens ?? null,
+    outputTokens: message.usage?.output_tokens ?? null,
+  });
+  return stop ? err(stop) : ok(message);
 }
 
 function stopFailure(stopReason: string | null): ProviderFailure | ValidationFailure | null {
@@ -168,6 +234,10 @@ function stopFailure(stopReason: string | null): ProviderFailure | ValidationFai
 
 // Most specific first, so retryable and non-retryable failures stay distinct (plan R31).
 function toFailure(error: unknown): ProviderFailure | ValidationFailure {
+  // Our own deadline signal aborted the call; the job is retried later with a fresh time budget.
+  if (error instanceof Anthropic.APIUserAbortError) {
+    return { kind: "provider", code: "unavailable", retryable: true, message: "The call ran out of time" };
+  }
   if (error instanceof Anthropic.APIConnectionError) {
     return { kind: "provider", code: "unavailable", retryable: true, message: error.message };
   }
