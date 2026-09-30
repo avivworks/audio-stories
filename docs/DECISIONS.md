@@ -157,3 +157,14 @@ Use parallel independent research only for high-impact, uncertain, fast-changing
 - **T-14 Built-in icons from Twemoji (CC BY 4.0)** (KTD14).
 - **T-15 Approved dependency list** (KTD15). Anything outside it needs approval.
 - **T-16 Repository docs replace the .docx as the source of truth** (KTD16). The original is in `docs/archive/`.
+
+## Run-readiness decisions (2026-09-29)
+
+Context: `docs/plans/2026-09-29-001-mvp-run-readiness-plan.md` and `docs/research/llm-selection/synthesis.md`.
+
+- **D-14 PR #1 is superseded.** Its product-contract drafts conflict with the MVP plan (for example ages 1–5 vs 3–6) and are not adopted; its research notes are kept as evidence in `docs/research/story-choice/`.
+- **D-15 Independent QA is a separate QA agent working from a written checklist**, with the Product Owner spot-checking on a real device. It is separate from the builder's own tests (workplan section 6).
+- **D-16 Child library cards stay icon-only for the pilot**, revisited after the dry run.
+- **T-17 LLM provider: Anthropic. Claude Opus 5.5 writes stories (effort `medium`); Claude Sonnet 5.5 does the safety review (effort `low`).** Chosen by two independent research reports; confirmed or changed by the Audio Stories bake-off before the pilot. Replaces the `claude-opus-5` default.
+- **T-18 An OpenAI adapter (GPT-6.1 Sol) is built behind the existing ports** as the bake-off challenger and a production failover. This adds the `openai` SDK to the approved dependency list (amends T-15).
+- **T-19 Google Gemini is not used** while its API terms prohibit services "directed towards or likely to be accessed by" under-18s; revisit only if legal review clears it.

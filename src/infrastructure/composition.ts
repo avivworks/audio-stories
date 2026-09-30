@@ -9,7 +9,8 @@ import type { StoryGenerator } from "@/interfaces/story-generator";
 import { fixtureGenerator, fixtureReviewer, fixtureSynthesizer, fixturesEnabled } from "./fixtures/providers";
 import { english } from "./language/english";
 import { hebrew } from "./language/hebrew";
-import { createAnthropicAdapters } from "./llm/anthropic/adapter";
+import { modelChoicesFromEnv } from "./llm/config";
+import { createLlmAdapters } from "./llm/factory";
 import { SupabaseAudioStore } from "./supabase/audio-store";
 import { createServiceClient, type Db } from "./supabase/client";
 import { SupabaseJobQueue } from "./supabase/job-queue";
@@ -45,9 +46,7 @@ export function aiProviders(): AiProviders {
   if (fixturesEnabled()) {
     return { generator: fixtureGenerator, reviewer: fixtureReviewer, synthesizer: fixtureSynthesizer };
   }
-  const { generator, reviewer } = createAnthropicAdapters({
-    model: process.env.ANTHROPIC_MODEL || "claude-opus-5",
-  });
+  const { generator, reviewer } = createLlmAdapters(modelChoicesFromEnv(process.env));
   return { generator, reviewer, synthesizer: createNarrationSynthesizer() };
 }
 
@@ -89,7 +88,7 @@ export function createRunnerDeps(): RunnerDeps {
     queue: narration.queue,
     handlers: {
       generate_version: {
-        run: (job) => generateVersion(job, generateDeps),
+        run: (job, context) => generateVersion(job, generateDeps, context),
         giveUp: (job, message) => giveUpGeneration(job, message, generateDeps),
       },
       narrate_clip: {

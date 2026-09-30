@@ -1,0 +1,16 @@
+{
+  "_comment": "Bake-off configurations (synthesis section 4). Writer configs share one reviewer so they are compared on writing alone; reviewer options are compared separately on the seeded safety set.",
+  "writers": [
+    { "id": "opus-5.5-medium", "writer": "anthropic:claude-opus-5-5:medium" },
+    { "id": "opus-5.5-high", "writer": "anthropic:claude-opus-5-5:high" },
+    { "id": "sonnet-5.5-high", "writer": "anthropic:claude-sonnet-5-5:high" },
+    { "id": "gpt-6.1-sol-medium", "writer": "openai:gpt-6.1-sol:medium" },
+    { "id": "opus-5-baseline", "writer": "anthropic:claude-opus-5" }
+  ],
+  "sharedReviewer": "anthropic:claude-sonnet-5-5:low",
+  "reviewers": [
+    { "id": "sonnet-5.5-low", "reviewer": "anthropic:claude-sonnet-5-5:low" },
+    { "id": "opus-5.5-medium", "reviewer": "anthropic:claude-opus-5-5:medium" },
+    { "id": "gpt-6.1-sol-low", "reviewer": "openai:gpt-6.1-sol:low" }
+  ]
+}

@@ -20,7 +20,8 @@
     "eval": "vitest run --project eval",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
     "test:live": "vitest run --project live",
-    "benchmark:generate": "vitest run --project benchmark"
+    "benchmark:generate": "vitest run --project benchmark",
+    "bakeoff": "vitest run --project bakeoff"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "0.128.0",
@@ -28,6 +29,7 @@
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.117.2",
     "next": "16.3.6",
+    "openai": "7.25.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "zod": "4.6.5"

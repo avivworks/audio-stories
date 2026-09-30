@@ -4,7 +4,8 @@ import type { Db } from "@/infrastructure/supabase/client";
 
 // The app's own address comes from configuration, never from request headers: the wake-up carries
 // JOB_RUNNER_SECRET, and a spoofed Host or Origin header would send it elsewhere.
-export function runnerUrl(env: NodeJS.ProcessEnv = process.env): string | null {
+function runnerUrl(): string | null {
+  const env = process.env;
   const base =
     env.APP_URL ||
     (env.VERCEL_URL && `https://${env.VERCEL_URL}`) ||

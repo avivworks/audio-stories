@@ -24,6 +24,7 @@ export default defineConfig({
       { resolve: { alias }, test: { name: "live", include: ["tests/live/**/*.test.ts"] } },
       { resolve: { alias }, test: { name: "eval", include: ["evaluation/**/*.eval.ts"] } },
       { resolve: { alias }, test: { name: "benchmark", include: ["evaluation/benchmark/*.run.ts"] } },
+      { resolve: { alias }, test: { name: "bakeoff", include: ["evaluation/bakeoff/*.run.ts"] } },
     ],
   },
 });

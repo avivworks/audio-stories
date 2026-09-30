@@ -2,12 +2,13 @@ import { transition } from "@/domain/story/lifecycle";
 import type { LanguageProfile } from "@/domain/story/language";
 import { validateStory, type RuleFailure } from "@/domain/story/rules";
 import type { ContentReviewer } from "@/interfaces/content-reviewer";
-import type { ProviderFailure, ValidationFailure } from "@/interfaces/errors";
+import type { CallOptions, ProviderFailure, ValidationFailure } from "@/interfaces/errors";
 import type { Job, StoryRepository, VersionRecord } from "@/interfaces/repositories";
 import type { StoryGenerator, StoryRequest } from "@/interfaces/story-generator";
 import type { AgeYears } from "@/schemas/profile";
 import type { Language, StoryDocument } from "@/schemas/story/v1/story";
 import { RetryableJobError } from "./errors";
+import type { RunContext } from "./runner";
 
 export interface GenerateDeps {
   stories: StoryRepository;
@@ -33,31 +34,55 @@ export interface CheckedGeneration {
   result: Attempt;
   // Every attempt in order; the second exists only when the first failed the rules or the review.
   attempts: Attempt[];
+  // The automatic rewrite was due but skipped, because the invocation was about to end.
+  outOfTime?: boolean;
 }
+
+// When the calls must be done by; without a deadline (evaluation runs) calls are not time-limited.
+export interface GenerationTiming {
+  deadline?: number;
+  now?: () => number;
+}
+
+// Time one attempt (a writer call and a review call) needs to be worth starting.
+export const ATTEMPT_BUDGET_MS = 150_000;
+
+const remainingMs = (timing: GenerationTiming) =>
+  timing.deadline === undefined ? Infinity : timing.deadline - (timing.now ?? Date.now)();
+
+// Each call is aborted when the deadline passes.
+const callOptions = (timing: GenerationTiming): CallOptions =>
+  timing.deadline === undefined ? {} : { signal: AbortSignal.timeout(Math.max(1, remainingMs(timing))) };
 
 // generate → rule checks → safety review, regenerating once with the reasons as a note (plan KTD4).
 // Shared by the generation job and the evaluation suite, so both measure the same pipeline.
 export async function generateWithChecks(
   request: StoryRequest,
   deps: Omit<GenerateDeps, "stories">,
+  timing: GenerationTiming = {},
 ): Promise<CheckedGeneration> {
-  const first = await attemptOnce(request, deps);
+  const first = await attemptOnce(request, deps, timing);
   if (first.ok || (first.failure.kind !== "rules" && first.failure.kind !== "review")) {
     return { result: first, attempts: [first] };
   }
+  if (remainingMs(timing) < ATTEMPT_BUDGET_MS) return { result: first, attempts: [first], outOfTime: true };
   const note = [request.note, `The previous draft was rejected: ${first.failure.reasons.join("; ")}`]
     .filter(Boolean)
     .join("\n");
-  const second = await attemptOnce({ ...request, note }, deps);
+  const second = await attemptOnce({ ...request, note }, deps, timing);
   return { result: second, attempts: [first, second] };
 }
 
-export async function generateVersion(job: Job, deps: GenerateDeps): Promise<void> {
+export async function generateVersion(job: Job, deps: GenerateDeps, context: RunContext = {}): Promise<void> {
   const read = await deps.stories.getVersion(job.versionId);
   if (!read.ok) throw new Error(read.error.message);
   const version = read.value;
   // A retried or duplicated job for a version that already moved on has nothing left to do.
   if (version.state !== "generating") return;
+
+  const timing: GenerationTiming = { deadline: context.deadline };
+  // Too little of this invocation is left for even one attempt: run it in the next one instead.
+  if (remainingMs(timing) < ATTEMPT_BUDGET_MS) throw new RetryableJobError("Not enough time left to start");
 
   const child = (await deps.stories.getChildForVersion(version.id)) ?? BASELINE_LISTENER;
   const request: StoryRequest = {
@@ -72,8 +97,13 @@ export async function generateVersion(job: Job, deps: GenerateDeps): Promise<voi
     note: version.inputs.note,
   };
 
-  const { result: attempt } = await generateWithChecks(request, deps);
+  const { result: attempt, outOfTime } = await generateWithChecks(request, deps, timing);
 
+  // A fresh invocation has time for a full generation, with its own automatic rewrite. On the last
+  // attempt there is none, so the first draft's rules or review failure is recorded below instead.
+  if (outOfTime && job.attempts < job.maxAttempts) {
+    throw new RetryableJobError("Not enough time left for the automatic rewrite");
+  }
   if (attempt.ok) {
     await moveTo(deps, version, "generation_succeeded", { document: attempt.story, failure: null });
   } else if (attempt.failure.kind === "provider" && attempt.failure.retryable) {
@@ -91,8 +121,12 @@ export async function giveUpGeneration(job: Job, message: string, deps: Pick<Gen
   await moveTo(deps, read.value, "generation_failed", { failure });
 }
 
-async function attemptOnce(request: StoryRequest, deps: Omit<GenerateDeps, "stories">): Promise<Attempt> {
-  const generated = await deps.generator.generate(request);
+async function attemptOnce(
+  request: StoryRequest,
+  deps: Omit<GenerateDeps, "stories">,
+  timing: GenerationTiming,
+): Promise<Attempt> {
+  const generated = await deps.generator.generate(request, callOptions(timing));
   if (!generated.ok) return { ok: false, failure: fromPortFailure(generated.error) };
 
   const rules = validateStory(generated.value, deps.languages);
@@ -108,10 +142,11 @@ async function attemptOnce(request: StoryRequest, deps: Omit<GenerateDeps, "stor
     };
   }
 
-  const review = await deps.reviewer.review(rules.story, {
-    ageYears: request.ageYears,
-    contentRules: request.contentRules,
-  });
+  const review = await deps.reviewer.review(
+    rules.story,
+    { ageYears: request.ageYears, contentRules: request.contentRules },
+    callOptions(timing),
+  );
   if (!review.ok) return { ok: false, failure: fromPortFailure(review.error) };
   if (!review.value.approved) {
     return {

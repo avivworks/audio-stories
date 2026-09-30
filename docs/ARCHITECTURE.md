@@ -25,7 +25,7 @@ One deployable Next.js (App Router) + TypeScript application backed by Supabase 
 | `src/schemas`        | Versioned structured contracts (Zod)                                                              | nothing app-specific                          |
 | `src/application`    | Use cases: story service, child library, job runner, pilot metrics                                | domain, schemas, interfaces                   |
 | `src/interfaces`     | Ports: `StoryGenerator`, `ContentReviewer`, `NarrationSynthesizer`, repositories, storage, errors | domain, schemas                               |
-| `src/infrastructure` | Adapters: Anthropic, ElevenLabs, Google TTS, Supabase                                             | anything                                      |
+| `src/infrastructure` | Adapters: Anthropic, OpenAI, ElevenLabs, Google TTS, Supabase                                     | anything                                      |
 | `src/ui`             | Parent, child and operator presentation                                                           | application, schemas                          |
 | `src/app`            | Next.js routes; thin, call application services                                                   | ui, application, infrastructure (composition) |
 

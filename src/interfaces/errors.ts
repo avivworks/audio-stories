@@ -14,3 +14,9 @@ export interface ValidationFailure {
   message: string;
   details: string[];
 }
+
+// Per-call limits set by the caller and passed on to the provider SDK.
+export interface CallOptions {
+  // Aborts the call, for example when the job is about to run out of time.
+  signal?: AbortSignal;
+}
