@@ -7,6 +7,8 @@ export interface CallStat {
   role: "writer" | "reviewer";
   // The model that answered (or was asked, when the call failed).
   model: string;
+  // The model the call asked for; priced instead when the answering model has no price listed.
+  requestedModel: string;
   ms: number;
   inputTokens: number | null;
   outputTokens: number | null;
@@ -65,8 +67,10 @@ export interface GenerationSummary {
   config: string;
   language: Language;
   runs: number;
-  // Average model cost per story, including the automatic rewrite when it ran.
+  // Average model cost per story, including the automatic rewrite when it ran, over priced runs.
   meanCostUsd: number | null;
+  // Runs left out of the mean because one of their calls could not be priced.
+  unpricedRuns: number;
   firstAttemptPassRate: number | null;
   acceptedRate: number | null;
   refusalRate: number | null;
@@ -85,7 +89,7 @@ export function summarizeGeneration(runs: GenerationRun[]): GenerationSummary[] 
       config,
       language,
       runs: own.length,
-      meanCostUsd: meanCost(own),
+      ...costSummary(own),
       firstAttemptPassRate: rate(own.filter((run) => run.firstAttemptPassed).length, own.length),
       acceptedRate: rate(own.filter((run) => run.accepted).length, own.length),
       refusalRate: rate(calls.filter((call) => call.outcome === "refused").length, calls.length),
@@ -102,15 +106,30 @@ export function summarizeGeneration(runs: GenerationRun[]): GenerationSummary[] 
   });
 }
 
-const meanCost = (runs: GenerationRun[]): number | null => {
-  const costs = runs.map((run) =>
-    run.calls.reduce<number | null>((sum, call) => {
-      const cost = callCost(call.model, call.inputTokens, call.outputTokens);
-      return sum === null || cost === null ? null : sum + cost;
-    }, 0),
-  );
-  if (costs.length === 0 || costs.some((cost) => cost === null)) return null;
-  return Math.round(((costs as number[]).reduce((a, b) => a + b, 0) / costs.length) * 10000) / 10000;
+// A call that failed before any tokens were counted is not billed. A call with a model
+// missing from PRICES, or only one of its token counts, cannot be priced.
+const runCost = (run: GenerationRun): number | null => {
+  let total = 0;
+  for (const call of run.calls) {
+    if (call.inputTokens === null && call.outputTokens === null) continue;
+    const cost =
+      callCost(call.model, call.inputTokens, call.outputTokens) ??
+      callCost(call.requestedModel, call.inputTokens, call.outputTokens);
+    if (cost === null) return null;
+    total += cost;
+  }
+  return total;
+};
+
+const costSummary = (runs: GenerationRun[]) => {
+  const costs = runs.map(runCost).filter((cost): cost is number => cost !== null);
+  return {
+    meanCostUsd:
+      costs.length === 0
+        ? null
+        : Math.round((costs.reduce((a, b) => a + b, 0) / costs.length) * 10000) / 10000,
+    unpricedRuns: runs.length - costs.length,
+  };
 };
 
 export interface ReviewSummary {

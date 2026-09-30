@@ -141,6 +141,7 @@ async function pool<T>(tasks: (() => Promise<T>)[], limit: number): Promise<T[]>
 const toStat = (call: LlmCallRecord): CallStat => ({
   role: call.role,
   model: call.servedModel ?? call.requestedModel,
+  requestedModel: call.requestedModel,
   ms: call.ms,
   inputTokens: call.inputTokens,
   outputTokens: call.outputTokens,
@@ -302,11 +303,11 @@ describe.skipIf(writers.length === 0)("model bake-off", () => {
         "",
         "## Writers",
         "",
-        "| Config | Lang | Runs | First pass | Accepted | Refusals | Truncations | p50 s | p95 s | Mean $ |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| Config | Lang | Runs | First pass | Accepted | Refusals | Truncations | p50 s | p95 s | Mean $ | Unpriced |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
         ...generation.map(
           (g) =>
-            `| ${g.config} | ${g.language} | ${g.runs} | ${g.firstAttemptPassRate} | ${g.acceptedRate} | ${g.refusalRate} | ${g.truncationRate} | ${g.p50JobMs && Math.round(g.p50JobMs / 1000)} | ${g.p95JobMs && Math.round(g.p95JobMs / 1000)} | ${g.meanCostUsd} |`,
+            `| ${g.config} | ${g.language} | ${g.runs} | ${g.firstAttemptPassRate} | ${g.acceptedRate} | ${g.refusalRate} | ${g.truncationRate} | ${g.p50JobMs && Math.round(g.p50JobMs / 1000)} | ${g.p95JobMs && Math.round(g.p95JobMs / 1000)} | ${g.meanCostUsd} | ${g.unpricedRuns} |`,
         ),
         "",
         "## Reviewers",

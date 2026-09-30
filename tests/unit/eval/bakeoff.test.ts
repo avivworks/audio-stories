@@ -21,6 +21,7 @@ const run = (overrides: Partial<GenerationRun>): GenerationRun => ({
     {
       role: "writer",
       model: "claude-opus-5-5",
+      requestedModel: "claude-opus-5-5",
       ms: 50_000,
       inputTokens: 2000,
       outputTokens: 4000,
@@ -43,6 +44,7 @@ describe("bake-off scoring", () => {
           {
             role: "writer",
             model: "claude-opus-5-5",
+            requestedModel: "claude-opus-5-5",
             ms: 1,
             inputTokens: 1,
             outputTokens: 0,
@@ -61,6 +63,7 @@ describe("bake-off scoring", () => {
       refusalRate: 0.25,
       truncationRate: 0,
       meanCostUsd: 0.066,
+      unpricedRuns: 0,
       p50JobMs: 80_000,
       p95JobMs: 200_000,
     });
@@ -81,6 +84,20 @@ describe("bake-off scoring", () => {
     expect(callCost("claude-opus-5-5", 2000, 4000)).toBeCloseTo(0.088);
     expect(callCost("unknown-model", 2000, 4000)).toBeNull();
     expect(callCost("claude-opus-5-5", null, 4000)).toBeNull();
+  });
+
+  it("keeps the mean cost when a call failed unbilled or answered from an unlisted model", () => {
+    const writer = run({}).calls[0]!;
+    const [summary] = summarizeGeneration([
+      run({}),
+      // Failed before any tokens were counted: not billed.
+      run({ calls: [writer, { ...writer, inputTokens: null, outputTokens: null, outcome: "error" }] }),
+      // Answered by a dated snapshot: priced as the requested model.
+      run({ calls: [{ ...writer, model: "claude-opus-5-5-20260915" }] }),
+      // Cannot be priced at all: left out and counted.
+      run({ calls: [{ ...writer, model: "mystery", requestedModel: "mystery" }] }),
+    ]);
+    expect(summary).toMatchObject({ meanCostUsd: 0.088, unpricedRuns: 1 });
   });
 
   it("takes nearest-rank percentiles", () => {

@@ -99,8 +99,9 @@ export async function generateVersion(job: Job, deps: GenerateDeps, context: Run
 
   const { result: attempt, outOfTime } = await generateWithChecks(request, deps, timing);
 
-  if (outOfTime) {
-    // A fresh invocation has time for a full generation, with its own automatic rewrite.
+  // A fresh invocation has time for a full generation, with its own automatic rewrite. On the last
+  // attempt there is none, so the first draft's rules or review failure is recorded below instead.
+  if (outOfTime && job.attempts < job.maxAttempts) {
     throw new RetryableJobError("Not enough time left for the automatic rewrite");
   }
   if (attempt.ok) {

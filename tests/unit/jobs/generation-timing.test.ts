@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { RetryableJobError } from "@/application/jobs/errors";
 import { ATTEMPT_BUDGET_MS, generateVersion, generateWithChecks } from "@/application/jobs/generate-version";
 import { runNextJob } from "@/application/jobs/runner";
@@ -128,6 +128,50 @@ describe("generation job timing", () => {
     ).rejects.toBeInstanceOf(RetryableJobError);
     expect(p.signals).toHaveLength(0);
     expect(updates).toHaveLength(0);
+  });
+
+  // Enough time to start, but the first attempt uses it up before the automatic rewrite.
+  const tightDeadline = () => {
+    let clock = 0;
+    vi.spyOn(Date, "now").mockImplementation(() => (clock += 5_000));
+    return ATTEMPT_BUDGET_MS + 10_000;
+  };
+  afterEach(() => vi.restoreAllMocks());
+
+  it("hands the job back when the first draft is rejected and no time is left to rewrite it", async () => {
+    const { repo, updates } = stories();
+    const p = providers({ rejectFirst: true });
+    const deadline = tightDeadline();
+    await expect(generateVersion(job, { stories: repo, ...p, languages }, { deadline })).rejects.toThrow(
+      new RetryableJobError("Not enough time left for the automatic rewrite"),
+    );
+    expect(updates).toHaveLength(0);
+  });
+
+  it("records the first draft's rejection on the last attempt instead of handing the job back", async () => {
+    const { repo, updates } = stories();
+    const p = providers({ rejectFirst: true });
+    const deadline = tightDeadline();
+    await generateVersion(
+      { ...job, attempts: job.maxAttempts },
+      { stories: repo, ...p, languages },
+      { deadline },
+    );
+    expect(updates).toEqual([
+      [
+        "v1",
+        {
+          state: "failed",
+          failure: {
+            kind: "review",
+            retryable: true,
+            message: "The safety review rejected the story",
+            reasons: ["too scary"],
+          },
+        },
+        "generating",
+      ],
+    ]);
   });
 
   it("passes the runner's deadline to the job", async () => {
